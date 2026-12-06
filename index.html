@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>INTEL HUB.</title>
+  <title>LFG.</title>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" />
   <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" rel="stylesheet" />
   <style>
@@ -552,6 +552,36 @@
       background: var(--acc-soft); padding: 1px 6px; border-radius: 2px;
       font-variant-numeric: tabular-nums;
     }
+    .pin-badge {
+      font-size: 10.5px; font-weight: 700; color: var(--acc);
+      border: 1px solid rgba(232, 89, 12, 0.35); background: var(--acc-soft);
+      padding: 0 5px; border-radius: 2px;
+    }
+    .attach-badge {
+      font-size: 10.5px; font-weight: 600; color: var(--mut);
+      border: 1px solid var(--line-strong); padding: 0 5px; border-radius: 2px;
+    }
+    .stream-row.is-pinned {
+      border-left: 3px solid var(--fg);
+    }
+    .attach-box {
+      margin-top: 22px;
+      background: var(--read-panel);
+      border: 1px solid var(--line);
+      border-radius: 2px;
+      padding: 14px 18px;
+    }
+    .attach-box-title {
+      font-size: 12.5px; font-weight: 800; color: var(--acc);
+      margin-bottom: 10px; letter-spacing: 0.02em;
+    }
+    .attach-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 7px 0; border-top: 1px solid var(--line);
+      font-size: 13.5px; color: var(--fg);
+    }
+    .attach-row:first-of-type { border-top: none; padding-top: 0; }
+    .attach-meta { font-size: 12px; color: var(--mut); white-space: nowrap; font-variant-numeric: tabular-nums; }
     .img-gallery {
       display: grid; gap: 8px; margin: 0 0 22px;
     }
@@ -676,7 +706,7 @@
   <!-- Lock Screen -->
   <div id="lock-screen">
     <form class="lock-card" id="lock-form">
-      <div class="lock-brand">INTEL HUB<span class="dot">.</span></div>
+      <div class="lock-brand">LFG<span class="dot">.</span></div>
       <p class="lock-desc">암호화된 개인 마켓 리서치 아카이브입니다.<br/>비밀번호를 입력해 잠금을 해제하세요.</p>
       <input type="password" id="pw-input" class="lock-input" placeholder="접속 비밀번호" autocomplete="current-password" required />
       <label class="lock-remember">
@@ -694,7 +724,7 @@
     <header class="top">
       <div class="top-row1">
         <div class="top-brand">
-          <button class="wordmark" id="brand-home" title="목록으로 돌아가기">INTEL HUB<span class="dot">.</span></button>
+          <button class="wordmark" id="brand-home" title="목록으로 돌아가기">LFG<span class="dot">.</span></button>
           <span class="updated-at" id="updated-badge">갱신 대기</span>
         </div>
         <div class="top-actions">
@@ -708,7 +738,8 @@
       </div>
       <div class="top-row2">
         <nav class="tabs" id="tabs">
-          <button class="tab active" data-tab="morning">모닝 브리핑 <span class="new-badge" id="new-morning"></span></button>
+          <button class="tab active" data-tab="lfg">LFG <span class="new-badge" id="new-lfg"></span></button>
+          <button class="tab" data-tab="morning">모닝 브리핑 <span class="new-badge" id="new-morning"></span></button>
           <button class="tab" data-tab="sentiment">채팅방 여론 <span class="new-badge" id="new-sentiment"></span></button>
           <button class="tab" data-tab="youtube">유튜브 요약 <span class="new-badge" id="new-youtube"></span></button>
           <button class="tab" data-tab="channels">채널 피드 <span class="new-badge" id="new-channels"></span></button>
@@ -740,12 +771,13 @@
     const READ_STATE_KEY = 'mih_read_state_v1';
     const FONT_SIZE_KEY = 'mih_font_size_v1';
     const THEME_KEY = 'mih_theme_v1';
-    const TABS = ['morning', 'sentiment', 'youtube', 'channels'];
+    const TABS = ['lfg', 'morning', 'sentiment', 'youtube', 'channels'];
     const TAB_LABELS = {
-      morning: '01 / 모닝 브리핑',
-      sentiment: '02 / 채팅방 여론',
-      youtube: '03 / 유튜브 요약',
-      channels: '04 / 채널 피드',
+      lfg: '01 / LFG',
+      morning: '02 / 모닝 브리핑',
+      sentiment: '03 / 채팅방 여론',
+      youtube: '04 / 유튜브 요약',
+      channels: '05 / 채널 피드',
     };
     const PAGE_SIZE = 100;
 
@@ -755,7 +787,7 @@
     const IMG_URL_CACHE = new Map();
     let LB_IMAGES = [];
     let LB_INDEX = 0;
-    let ACTIVE_TAB = 'morning';
+    let ACTIVE_TAB = 'lfg';
     let ACTIVE_FILTER = 'ALL';
     let SELECTED_ID = null;
     let NEW_ONLY = false;
@@ -799,8 +831,8 @@
     function loadReadState() {
       const defCut = kstTodayStart();
       const empty = {
-        cutoff: { morning: defCut, sentiment: defCut, youtube: defCut, channels: defCut },
-        readIds: { morning: [], sentiment: [], youtube: [], channels: [] },
+        cutoff: { lfg: defCut, morning: defCut, sentiment: defCut, youtube: defCut, channels: defCut },
+        readIds: { lfg: [], morning: [], sentiment: [], youtube: [], channels: [] },
       };
       try {
         const raw = localStorage.getItem(READ_STATE_KEY);
@@ -1262,14 +1294,21 @@
       return list.filter((item) => {
         if (NEW_ONLY && !isItemNew(ACTIVE_TAB, item)) return false;
         if (ACTIVE_FILTER !== 'ALL') {
-          const groupKey = ACTIVE_TAB === 'youtube' ? item.channel
-            : ACTIVE_TAB === 'channels' ? item.channel
-            : ACTIVE_TAB === 'sentiment' ? item.session
-            : '';
-          if (groupKey !== ACTIVE_FILTER) return false;
+          if (ACTIVE_TAB === 'lfg') {
+            if (ACTIVE_FILTER === 'PINNED' && !item.pinned) return false;
+            if (ACTIVE_FILTER === 'IMAGES' && !(item.images && item.images.length)) return false;
+            if (ACTIVE_FILTER === 'FILES' && !(item.attachments && item.attachments.length)) return false;
+          } else {
+            const groupKey = ACTIVE_TAB === 'youtube' ? item.channel
+              : ACTIVE_TAB === 'channels' ? item.channel
+              : ACTIVE_TAB === 'sentiment' ? item.session
+              : '';
+            if (groupKey !== ACTIVE_FILTER) return false;
+          }
         }
         if (!q) return true;
-        const hay = [item.title, item.channel, item.session, item.date, item.summary5, item.markdown, item.text, item.translated]
+        const attNames = Array.isArray(item.attachments) ? item.attachments.map(a => a.name).join(' ') : '';
+        const hay = [item.title, item.channel, item.session, item.date, item.summary5, item.markdown, item.text, item.translated, attNames]
           .filter(Boolean).join(' ').toLowerCase();
         return hay.includes(q);
       });
@@ -1295,6 +1334,29 @@
     function renderFilters() {
       const box = $('filters');
       const list = (DATA && DATA[ACTIVE_TAB]) || [];
+      if (ACTIVE_TAB === 'lfg') {
+        const lfgChips = [
+          { key: 'ALL', label: '전체', cnt: countNew('lfg') },
+          { key: 'PINNED', label: '📌 고정됨', cnt: list.filter(x => x.pinned && isItemNew('lfg', x)).length },
+          { key: 'IMAGES', label: '📷 이미지', cnt: list.filter(x => x.images && x.images.length && isItemNew('lfg', x)).length },
+          { key: 'FILES', label: '📎 첨부파일', cnt: list.filter(x => x.attachments && x.attachments.length && isItemNew('lfg', x)).length },
+        ];
+        box.classList.add('show');
+        box.innerHTML = lfgChips.map(c => {
+          const badge = c.cnt > 0 ? `<span class="chip-new">NEW ${c.cnt}</span>` : '';
+          return `<button class="chip ${ACTIVE_FILTER === c.key ? 'active' : ''}" data-filter="${c.key}">${c.label}${badge}</button>`;
+        }).join('');
+        box.querySelectorAll('.chip').forEach(btn => {
+          btn.onclick = () => {
+            ACTIVE_FILTER = btn.dataset.filter;
+            RENDER_LIMIT = PAGE_SIZE;
+            renderFilters();
+            renderList();
+          };
+        });
+        return;
+      }
+
       const seenKeys = new Set();
       const newCounts = new Map();
       for (const x of list) {
@@ -1371,18 +1433,22 @@
       const visible = items.slice(0, RENDER_LIMIT);
       let html = '';
 
-      if (ACTIVE_TAB === 'channels') {
+      if (ACTIVE_TAB === 'channels' || ACTIVE_TAB === 'lfg') {
         html = `<div class="stream-list">` + visible.map(item => {
           const isNew = isItemNew(ACTIVE_TAB, item);
           const title = item.title || (item.translated || item.text || '').split('\n')[0].slice(0, 80);
           const snippet = getCardSnippet(item);
+          const attCount = Array.isArray(item.attachments) ? item.attachments.length : 0;
+          const labelTag = ACTIVE_TAB === 'lfg' ? 'LFG' : `@${item.channel || 'channel'}`;
           return `
-            <div class="stream-row ${isNew ? 'is-new' : ''}" data-id="${escapeHtml(item.id)}">
+            <div class="stream-row ${isNew ? 'is-new' : ''} ${item.pinned ? 'is-pinned' : ''}" data-id="${escapeHtml(item.id)}">
               <div class="stream-meta">
                 <div class="stream-meta-left">
-                  <span class="stream-ch">@${escapeHtml(item.channel || 'channel')}</span>
+                  <span class="stream-ch">${escapeHtml(labelTag)}</span>
+                  ${item.pinned ? '<span class="pin-badge">📌 고정</span>' : ''}
                   ${item.translated ? '<span class="stream-tr">번역</span>' : ''}
                   ${item.images && item.images.length ? `<span class="stream-img">📷 ${item.images.length}</span>` : ''}
+                  ${attCount > 0 ? `<span class="attach-badge">📎 ${escapeHtml(item.attachments[0].name.slice(0, 22))}${attCount > 1 ? ` 외 ${attCount - 1}` : ''}</span>` : ''}
                   ${isNew ? '<span class="new-badge show">NEW</span>' : ''}
                 </div>
                 <span class="tabular">${escapeHtml((item.date || '').slice(0, 16))}</span>
@@ -1447,7 +1513,8 @@
       if (!item) return;
 
       const metaParts = [];
-      if (item.channel) metaParts.push(ACTIVE_TAB === 'channels' ? `@${item.channel}` : item.channel);
+      if (item.channel && ACTIVE_TAB !== 'lfg') metaParts.push(ACTIVE_TAB === 'channels' ? `@${item.channel}` : item.channel);
+      if (item.pinned) metaParts.push('📌 고정됨');
       if (item.session) metaParts.push(item.session);
       if (item.date) metaParts.push(item.date);
       if (item.group_count) metaParts.push(`${item.group_count}개 채팅방 · ${item.total_msgs || 0}건 분석`);
@@ -1462,7 +1529,7 @@
       let tocHtml = '';
       let bodyHtml = '';
 
-      if (ACTIVE_TAB === 'channels') {
+      if (ACTIVE_TAB === 'channels' || ACTIVE_TAB === 'lfg') {
         const imgs = Array.isArray(item.images) ? item.images : [];
         let galleryHtml = '';
         if (imgs.length) {
@@ -1473,6 +1540,23 @@
                 <div class="img-tile" data-img-idx="${idx}" data-enc-src="${escapeHtml(rel)}">
                   <span class="img-loading">이미지 복호화 중...</span>
                   ${imgs.length > 1 ? `<span class="img-badge">${idx + 1}/${imgs.length}</span>` : ''}
+                </div>
+              `).join('')}
+            </div>
+          `;
+        }
+
+        const atts = Array.isArray(item.attachments) ? item.attachments : [];
+        let attachHtml = '';
+        if (atts.length) {
+          const fmtSize = (sz) => sz >= 1048576 ? `${(sz / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(sz / 1024))} KB`;
+          attachHtml = `
+            <div class="attach-box">
+              <div class="attach-box-title">📎 첨부 파일 (${atts.length}개 · 로컬 백업 폴더에 원본 저장됨)</div>
+              ${atts.map(a => `
+                <div class="attach-row">
+                  <span>📄 ${escapeHtml(a.name)}</span>
+                  <span class="attach-meta">${fmtSize(a.size || 0)}</span>
                 </div>
               `).join('')}
             </div>
@@ -1492,11 +1576,13 @@
                 <div>${renderMarkdown(item.text)}</div>
               </details>
             ` : ''}
+            ${attachHtml}
           `;
         } else {
           bodyHtml = `
             ${galleryHtml}
             ${(item.text || '').trim() ? `<div class="ed-section first-sec">${renderMarkdown(item.text)}</div>` : ''}
+            ${attachHtml}
           `;
         }
       } else {
@@ -1598,7 +1684,7 @@
         btn.onclick = () => openArticle(btn.dataset.navId);
       });
 
-      if (ACTIVE_TAB === 'channels' && Array.isArray(item.images) && item.images.length) {
+      if ((ACTIVE_TAB === 'channels' || ACTIVE_TAB === 'lfg') && Array.isArray(item.images) && item.images.length) {
         const imgs = item.images;
         view.querySelectorAll('.img-tile[data-enc-src]').forEach(tile => {
           const rel = tile.dataset.encSrc;
