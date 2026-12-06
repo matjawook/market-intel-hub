@@ -613,6 +613,44 @@
       font-variant-numeric: tabular-nums;
     }
 
+    /* Inline Stream Image Gallery (no click needed) */
+    .stream-media {
+      display: grid; gap: 6px; margin-top: 10px;
+    }
+    .stream-media.m-1 { grid-template-columns: 1fr; }
+    .stream-media.m-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .stream-media.m-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .stream-thumb {
+      position: relative; overflow: hidden;
+      border: 1px solid var(--line); border-radius: 2px;
+      background: var(--bg); cursor: zoom-in;
+      min-height: 120px; display: flex; align-items: center; justify-content: center;
+      transition: border-color .14s;
+    }
+    .stream-thumb:hover { border-color: var(--acc); }
+    .stream-media.m-1 .stream-thumb {
+      max-height: 400px; min-height: 80px; justify-content: flex-start;
+      background: transparent; border: none;
+    }
+    .stream-media.m-1 .stream-thumb img {
+      max-height: 400px; max-width: 100%; width: auto; height: auto;
+      object-fit: contain; display: block;
+      border: 1px solid var(--line); border-radius: 2px;
+    }
+    .stream-media.m-1 .stream-thumb:hover img { border-color: var(--acc); }
+    .stream-media.m-2 .stream-thumb,
+    .stream-media.m-3 .stream-thumb { aspect-ratio: 4 / 3; }
+    .stream-media.m-2 .stream-thumb img,
+    .stream-media.m-3 .stream-thumb img {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+    }
+    .stream-more-overlay {
+      position: absolute; inset: 0;
+      background: rgba(15, 13, 11, 0.58); color: #fff;
+      font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums;
+      display: flex; align-items: center; justify-content: center;
+    }
+
     #lightbox {
       position: fixed; inset: 0; z-index: 400;
       display: none; align-items: center; justify-content: center;
@@ -694,6 +732,7 @@
       #read-view { padding: 20px 16px 64px; }
       .ed-grid { grid-template-columns: 1fr; }
       .img-gallery.cols-multi { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .stream-media.m-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .prev-next { grid-template-columns: 1fr; }
       .pn-card.next { text-align: left; }
       .updated-at { display: none; }
@@ -787,6 +826,7 @@
     const IMG_URL_CACHE = new Map();
     let LB_IMAGES = [];
     let LB_INDEX = 0;
+    let INLINE_IMG_OBSERVER = null;
     let ACTIVE_TAB = 'lfg';
     let ACTIVE_FILTER = 'ALL';
     let SELECTED_ID = null;
@@ -1423,9 +1463,62 @@
       $('read-progress').style.width = '0%';
     }
 
+    function hydrateThumb(tile) {
+      if (!tile || tile.dataset.loaded) return;
+      tile.dataset.loaded = '1';
+      const rel = tile.dataset.encSrc;
+      const idx = Number(tile.dataset.imgIdx || 0);
+      if (!rel) return;
+      loadEncryptedImage(rel)
+        .then((objUrl) => {
+          const badge = tile.querySelector('.img-badge');
+          const more = tile.querySelector('.stream-more-overlay');
+          tile.innerHTML = `<img src="${objUrl}" alt="첨부 이미지 ${idx + 1}" loading="lazy" />`;
+          if (badge) tile.appendChild(badge);
+          if (more) tile.appendChild(more);
+        })
+        .catch(() => {
+          tile.innerHTML = `<span class="img-loading">이미지를 불러올 수 없습니다.</span>`;
+        });
+    }
+
+    function observeInlineImages(rootEl) {
+      if (INLINE_IMG_OBSERVER) {
+        INLINE_IMG_OBSERVER.disconnect();
+        INLINE_IMG_OBSERVER = null;
+      }
+      const thumbs = [...rootEl.querySelectorAll('.stream-thumb[data-enc-src]')];
+      if (!thumbs.length) return;
+
+      const uncached = [];
+      for (const el of thumbs) {
+        if (IMG_URL_CACHE.has(el.dataset.encSrc)) hydrateThumb(el);
+        else uncached.push(el);
+      }
+      if (!uncached.length) return;
+
+      if ('IntersectionObserver' in window) {
+        INLINE_IMG_OBSERVER = new IntersectionObserver((entries, obs) => {
+          for (const ent of entries) {
+            if (ent.isIntersecting) {
+              hydrateThumb(ent.target);
+              obs.unobserve(ent.target);
+            }
+          }
+        }, { rootMargin: '400px 0px' });
+        uncached.forEach(el => INLINE_IMG_OBSERVER.observe(el));
+      } else {
+        uncached.forEach(el => hydrateThumb(el));
+      }
+    }
+
     function renderList() {
       const items = getFilteredItems();
       const box = $('list-container');
+      if (INLINE_IMG_OBSERVER) {
+        INLINE_IMG_OBSERVER.disconnect();
+        INLINE_IMG_OBSERVER = null;
+      }
       if (!items.length) {
         box.innerHTML = `<div class="empty-state">${NEW_ONLY ? '확인하지 않은 NEW 알림이 없습니다.' : '표시할 항목이 없습니다.'}</div>`;
         return;
@@ -1440,6 +1533,23 @@
           const snippet = getCardSnippet(item);
           const attCount = Array.isArray(item.attachments) ? item.attachments.length : 0;
           const labelTag = ACTIVE_TAB === 'lfg' ? 'LFG' : `@${item.channel || 'channel'}`;
+          const imgs = Array.isArray(item.images) ? item.images : [];
+          let mediaHtml = '';
+          if (imgs.length) {
+            const shown = imgs.slice(0, 6);
+            const cls = shown.length === 1 ? 'm-1' : (shown.length === 2 || shown.length === 4 ? 'm-2' : 'm-3');
+            const extra = imgs.length - shown.length;
+            mediaHtml = `
+              <div class="stream-media ${cls}">
+                ${shown.map((rel, idx) => `
+                  <div class="stream-thumb" data-item-id="${escapeHtml(item.id)}" data-img-idx="${idx}" data-enc-src="${escapeHtml(rel)}">
+                    <span class="img-loading">이미지 불러오는 중...</span>
+                    ${idx === shown.length - 1 && extra > 0 ? `<div class="stream-more-overlay">+${extra}</div>` : ''}
+                  </div>
+                `).join('')}
+              </div>
+            `;
+          }
           return `
             <div class="stream-row ${isNew ? 'is-new' : ''} ${item.pinned ? 'is-pinned' : ''}" data-id="${escapeHtml(item.id)}">
               <div class="stream-meta">
@@ -1447,7 +1557,7 @@
                   <span class="stream-ch">${escapeHtml(labelTag)}</span>
                   ${item.pinned ? '<span class="pin-badge">📌 고정</span>' : ''}
                   ${item.translated ? '<span class="stream-tr">번역</span>' : ''}
-                  ${item.images && item.images.length ? `<span class="stream-img">📷 ${item.images.length}</span>` : ''}
+                  ${imgs.length ? `<span class="stream-img">📷 ${imgs.length}</span>` : ''}
                   ${attCount > 0 ? `<span class="attach-badge">📎 ${escapeHtml(item.attachments[0].name.slice(0, 22))}${attCount > 1 ? ` 외 ${attCount - 1}` : ''}</span>` : ''}
                   ${isNew ? '<span class="new-badge show">NEW</span>' : ''}
                 </div>
@@ -1455,6 +1565,7 @@
               </div>
               <div class="stream-title">${escapeHtml(title)}</div>
               ${snippet && snippet !== title ? `<div class="stream-snippet">${escapeHtml(snippet)}</div>` : ''}
+              ${mediaHtml}
             </div>
           `;
         }).join('') + `</div>`;
@@ -1495,9 +1606,33 @@
       }
       box.innerHTML = html;
 
+      const byId = new Map(visible.map(it => [String(it.id), it]));
+      box.querySelectorAll('.stream-thumb[data-item-id]').forEach(thumb => {
+        thumb.onclick = (e) => {
+          e.stopPropagation();
+          const itemId = thumb.dataset.itemId;
+          const idx = Number(thumb.dataset.imgIdx || 0);
+          const targetItem = byId.get(itemId);
+          if (markRead(ACTIVE_TAB, itemId)) {
+            updateTabBadges();
+            renderFilters();
+            const row = thumb.closest('.stream-row');
+            if (row) {
+              row.classList.remove('is-new');
+              row.querySelector('.new-badge')?.remove();
+            }
+          }
+          if (targetItem && targetItem.images && targetItem.images.length) {
+            openLightbox(targetItem.images, idx);
+          }
+        };
+      });
+
       box.querySelectorAll('[data-id]').forEach(el => {
         el.onclick = () => openArticle(el.dataset.id);
       });
+
+      observeInlineImages(box);
 
       const moreBtn = $('load-more-btn');
       if (moreBtn) {
