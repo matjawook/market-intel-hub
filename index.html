@@ -724,6 +724,162 @@
       display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;
     }
 
+    /* Home Editorial View (araseo.xyz 2-col layout) */
+    .home-pulse {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 12px;
+      padding: 14px 18px; margin-bottom: 20px;
+      background: var(--panel); border: 1px solid var(--line); border-radius: 2px;
+    }
+    .home-pulse-left { display: flex; align-items: baseline; flex-wrap: wrap; gap: 10px; }
+    .home-date {
+      font-size: 15px; font-weight: 800; color: var(--fg);
+      letter-spacing: -0.015em; font-variant-numeric: tabular-nums;
+    }
+    .home-sub { font-size: 12.5px; color: var(--mut); }
+    .home-pulse-pills { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .pulse-pill {
+      border: 1px solid var(--line-strong); background: var(--bg); color: var(--fg);
+      padding: 4px 10px; border-radius: 2px; font-size: 12px; font-weight: 700;
+      font-family: inherit; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px;
+      transition: border-color .14s, background-color .14s;
+    }
+    .pulse-pill:hover { border-color: var(--acc); background: var(--panel-hover); }
+    .pulse-calm {
+      color: var(--upc); font-size: 12.5px; font-weight: 700;
+    }
+
+    .home-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: 22px; align-items: start;
+    }
+    .home-col { display: flex; flex-direction: column; gap: 22px; min-width: 0; }
+
+    .home-sec {
+      background: var(--panel); border: 1px solid var(--line);
+      border-radius: 2px; overflow: hidden;
+    }
+    .home-sec-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 13px 18px; border-bottom: 1px solid var(--line);
+    }
+    .home-sec-title {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 13.5px; font-weight: 800; color: var(--fg);
+    }
+    .home-sec-num {
+      color: var(--acc); font-size: 12px; font-variant-numeric: tabular-nums;
+    }
+    .home-sec-right { display: inline-flex; align-items: center; gap: 8px; }
+    .home-more-btn {
+      background: none; border: none; color: var(--mut);
+      font-size: 12px; font-weight: 700; cursor: pointer; font-family: inherit;
+      transition: color .14s; white-space: nowrap;
+    }
+    .home-more-btn:hover { color: var(--acc); }
+    .home-mini-tabs { display: inline-flex; gap: 4px; }
+    .home-mini-tab {
+      padding: 3px 8px; font-size: 11.5px; font-weight: 600; font-family: inherit;
+      border: 1px solid var(--line-strong); border-radius: 2px;
+      background: transparent; color: var(--mut); cursor: pointer;
+      transition: all .14s;
+    }
+    .home-mini-tab:hover { color: var(--fg); border-color: var(--fg); }
+    .home-mini-tab.active {
+      background: var(--fg); color: var(--bg); border-color: var(--fg);
+    }
+
+    .home-feature {
+      padding: 18px 20px; cursor: pointer;
+      transition: background-color .14s;
+    }
+    .home-feature:hover { background: var(--panel-hover); }
+    .home-feature.is-new { border-left: 3px solid var(--acc); }
+    .home-feat-meta {
+      font-size: 12px; color: var(--mut); margin-bottom: 8px;
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .home-feat-title {
+      font-size: 19px; font-weight: 800; line-height: 1.4;
+      letter-spacing: -0.02em; color: var(--fg); word-break: keep-all;
+      margin-bottom: 10px;
+    }
+    .home-feat-sub {
+      font-size: 13.5px; color: var(--mut); line-height: 1.55;
+      margin-bottom: 12px; word-break: keep-all;
+    }
+    .home-bullets {
+      background: var(--acc-soft); border-left: 3px solid var(--acc);
+      padding: 12px 15px 12px 28px; margin-bottom: 14px;
+      font-size: 13.5px; line-height: 1.72; color: var(--prose);
+      word-break: keep-all; border-radius: 2px;
+    }
+    .home-bullets li { margin-bottom: 5px; }
+    .home-bullets li:last-child { margin-bottom: 0; }
+    .home-bullets li::marker { color: var(--acc); }
+    .home-feat-foot {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 12.5px; color: var(--mut);
+    }
+    .home-cta { font-weight: 700; color: var(--acc); }
+
+    .home-row {
+      padding: 12px 18px; border-top: 1px solid var(--line);
+      cursor: pointer; transition: background-color .14s;
+    }
+    .home-row:first-child { border-top: none; }
+    .home-row:hover { background: var(--panel-hover); }
+    .home-row.is-new { background: var(--acc-tint); }
+    .home-row.is-pinned { border-left: 3px solid var(--fg); }
+    .home-row-meta {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      font-size: 11.5px; color: var(--mut); margin-bottom: 4px;
+      font-variant-numeric: tabular-nums;
+    }
+    .home-row-left { display: flex; align-items: center; gap: 6px; min-width: 0; flex-wrap: wrap; }
+    .home-row-tag { font-weight: 700; color: var(--fg); }
+    .home-row-title {
+      font-size: 14px; font-weight: 600; line-height: 1.46; color: var(--fg);
+      word-break: keep-all;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .home-row-snip {
+      font-size: 12.5px; color: var(--mut); line-height: 1.52; margin-top: 3px;
+      word-break: keep-all;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+
+    .home-thumbs { display: grid; gap: 6px; margin-top: 8px; }
+    .home-thumbs.t-1 { grid-template-columns: minmax(0, 220px); }
+    .home-thumbs.t-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .home-thumbs.t-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .home-thumbs .stream-thumb {
+      aspect-ratio: 4 / 3; min-height: 76px; max-height: 150px;
+    }
+    .home-thumbs .stream-thumb img {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+    }
+    .home-empty-inline {
+      padding: 20px 18px; font-size: 13px; color: var(--mut);
+    }
+
+    .home-search-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding-bottom: 12px; margin-bottom: 18px; border-bottom: 1px solid var(--line);
+      font-size: 13.5px; color: var(--mut);
+    }
+    .home-search-grid { display: flex; flex-direction: column; gap: 20px; }
+
+    @media (max-width: 900px) {
+      .home-grid { grid-template-columns: 1fr; }
+      .home-pulse { padding: 12px 14px; }
+      .home-feature { padding: 15px 16px; }
+      .home-feat-title { font-size: 17px; }
+    }
+
     @media (max-width: 820px) {
       .top-row1 { padding: 10px 16px; }
       .tabs { padding: 6px 16px; }
@@ -763,13 +919,13 @@
     <header class="top">
       <div class="top-row1">
         <div class="top-brand">
-          <button class="wordmark" id="brand-home" title="목록으로 돌아가기">LFG<span class="dot">.</span></button>
+          <button class="wordmark" id="brand-home" title="홈으로 돌아가기">LFG<span class="dot">.</span></button>
           <span class="updated-at" id="updated-badge">갱신 대기</span>
         </div>
         <div class="top-actions">
           <input type="search" id="search-input" class="search-box" placeholder="종목·키워드·채널 검색" />
           <button class="icon-btn" id="new-only-btn" title="안 읽은 NEW 알림만 보기">NEW만 보기</button>
-          <button class="icon-btn" id="mark-all-read-btn" title="현재 탭의 NEW 알림을 모두 읽음 처리">✓ 모두 읽음</button>
+          <button class="icon-btn" id="mark-all-read-btn" title="안 읽은 NEW 알림을 모두 읽음 처리 (홈에서는 전체 탭)">✓ 모두 읽음</button>
           <button class="icon-btn" id="refresh-btn" title="새로고침">↻</button>
           <button class="icon-btn" id="theme-btn" title="라이트 / 다크 전환">🌙</button>
           <button class="icon-btn" id="lock-btn" title="잠금">🔒</button>
@@ -777,7 +933,8 @@
       </div>
       <div class="top-row2">
         <nav class="tabs" id="tabs">
-          <button class="tab active" data-tab="lfg">LFG <span class="new-badge" id="new-lfg"></span></button>
+          <button class="tab active" data-tab="home">홈</button>
+          <button class="tab" data-tab="lfg">LFG <span class="new-badge" id="new-lfg"></span></button>
           <button class="tab" data-tab="morning">모닝 브리핑 <span class="new-badge" id="new-morning"></span></button>
           <button class="tab" data-tab="sentiment">채팅방 여론 <span class="new-badge" id="new-sentiment"></span></button>
           <button class="tab" data-tab="youtube">유튜브 요약 <span class="new-badge" id="new-youtube"></span></button>
@@ -811,7 +968,15 @@
     const FONT_SIZE_KEY = 'mih_font_size_v1';
     const THEME_KEY = 'mih_theme_v1';
     const TABS = ['lfg', 'morning', 'sentiment', 'youtube', 'channels'];
+    const TAB_SHORT_NAMES = {
+      lfg: 'LFG',
+      morning: '모닝 브리핑',
+      sentiment: '채팅방 여론',
+      youtube: '유튜브 요약',
+      channels: '채널 피드',
+    };
     const TAB_LABELS = {
+      home: '홈',
       lfg: '01 / LFG',
       morning: '02 / 모닝 브리핑',
       sentiment: '03 / 채팅방 여론',
@@ -827,7 +992,9 @@
     let LB_IMAGES = [];
     let LB_INDEX = 0;
     let INLINE_IMG_OBSERVER = null;
-    let ACTIVE_TAB = 'lfg';
+    let ACTIVE_TAB = 'home';
+    let READING_TAB = null;
+    let HOME_LFG_MODE = 'recent';
     let ACTIVE_FILTER = 'ALL';
     let SELECTED_ID = null;
     let NEW_ONLY = false;
@@ -1315,10 +1482,10 @@
       return renderSectionLines(unwrapped);
     }
 
-    function getCardSnippet(item) {
+    function getCardSnippet(item, tab = ACTIVE_TAB) {
       const raw = item.summary5 || item.translated || item.text || item.markdown || '';
       const { lines, subtitle } = cleanNoiseLines(raw);
-      if (subtitle && ACTIVE_TAB === 'morning') return subtitle;
+      if (subtitle && tab === 'morning') return subtitle;
       const unwrapped = unwrapPdfLines(lines);
       for (const l of unwrapped) {
         const s = l.trim();
@@ -1326,6 +1493,43 @@
         return s.replace(/^(?:[-*•▪▫▶▸]|\d+\.)\s*/, '').replace(/[#*`]/g, '').trim();
       }
       return '';
+    }
+
+    function extractSummaryBullets(item, maxCount = 4) {
+      if (!item) return { subtitle: '', bullets: [] };
+      const parsed = parseStructuredReport(item.markdown || item.summary5 || '');
+      const cleanLine = (l) => String(l || '')
+        .replace(/^(?:[-*•▪▫▶▸]|\d+\.)\s*/, '')
+        .replace(/^[#>]+\s*/, '')
+        .trim();
+
+      let bullets = parsed.summaryItems.map(cleanLine).filter(Boolean);
+      if (!bullets.length && item.summary5) {
+        const sumParsed = parseStructuredReport(item.summary5);
+        bullets = (sumParsed.summaryItems.length
+          ? sumParsed.summaryItems
+          : unwrapPdfLines(cleanNoiseLines(item.summary5).lines).filter(l => l.trim() && !extractSectionTitle(l.trim()))
+        ).map(cleanLine).filter(Boolean);
+      }
+      if (!bullets.length && parsed.sections.length) {
+        bullets = parsed.sections[0].lines
+          .map(l => l.trim())
+          .filter(l => l && !extractSectionTitle(l) && !/^(?:---+|\*\*\*+)$/.test(l))
+          .map(cleanLine)
+          .filter(Boolean);
+      }
+      return {
+        subtitle: parsed.subtitle || '',
+        bullets: bullets.slice(0, maxCount),
+      };
+    }
+
+    function itemMatchesQuery(item, q) {
+      if (!q) return true;
+      const attNames = Array.isArray(item.attachments) ? item.attachments.map(a => a.name).join(' ') : '';
+      const hay = [item.title, item.channel, item.session, item.date, item.summary5, item.markdown, item.text, item.translated, attNames]
+        .filter(Boolean).join(' ').toLowerCase();
+      return hay.includes(q);
     }
 
     function getFilteredItems() {
@@ -1346,11 +1550,7 @@
             if (groupKey !== ACTIVE_FILTER) return false;
           }
         }
-        if (!q) return true;
-        const attNames = Array.isArray(item.attachments) ? item.attachments.map(a => a.name).join(' ') : '';
-        const hay = [item.title, item.channel, item.session, item.date, item.summary5, item.markdown, item.text, item.translated, attNames]
-          .filter(Boolean).join(' ').toLowerCase();
-        return hay.includes(q);
+        return itemMatchesQuery(item, q);
       });
     }
 
@@ -1373,6 +1573,12 @@
 
     function renderFilters() {
       const box = $('filters');
+      if (ACTIVE_TAB === 'home') {
+        box.classList.remove('show');
+        box.innerHTML = '';
+        ACTIVE_FILTER = 'ALL';
+        return;
+      }
       const list = (DATA && DATA[ACTIVE_TAB]) || [];
       if (ACTIVE_TAB === 'lfg') {
         const lfgChips = [
@@ -1436,29 +1642,53 @@
       });
     }
 
+    function switchTab(tab, opts = {}) {
+      const { filter = 'ALL', newOnly = null, clearSearch = false } = opts;
+      ACTIVE_TAB = tab;
+      ACTIVE_FILTER = filter;
+      SELECTED_ID = null;
+      READING_TAB = null;
+      RENDER_LIMIT = PAGE_SIZE;
+      if (newOnly !== null) NEW_ONLY = Boolean(newOnly);
+      if (clearSearch) $('search-input').value = '';
+      $('tabs').querySelectorAll('.tab').forEach(b => {
+        b.classList.toggle('active', b.dataset.tab === tab);
+      });
+      document.body.classList.remove('readmode');
+      $('read-progress').style.width = '0%';
+      updateTabBadges();
+      renderFilters();
+      renderList();
+      window.scrollTo(0, 0);
+    }
+
     function exitReadMode() {
       if (!document.body.classList.contains('readmode')) return;
       document.body.classList.remove('readmode');
+      READING_TAB = null;
       $('read-progress').style.width = '0%';
       renderAll();
       window.scrollTo(0, LIST_SCROLL_Y);
     }
 
-    function openArticle(id) {
-      const items = getFilteredItems();
-      const idx = items.findIndex(x => x.id === id);
+    function openArticle(id, tabOverride = null) {
+      const cat = tabOverride || (ACTIVE_TAB === 'home' ? READING_TAB : ACTIVE_TAB);
+      if (!cat || !DATA || !DATA[cat]) return;
+      const items = ACTIVE_TAB === cat ? getFilteredItems() : (DATA[cat] || []);
+      const idx = items.findIndex(x => String(x.id) === String(id));
       if (idx === -1) return;
       if (!document.body.classList.contains('readmode')) {
         LIST_SCROLL_Y = window.scrollY;
       }
+      READING_TAB = cat;
       SELECTED_ID = id;
-      const changed = markRead(ACTIVE_TAB, id);
+      const changed = markRead(cat, id);
       if (changed) {
         updateTabBadges();
         renderFilters();
       }
       document.body.classList.add('readmode');
-      renderReadView(items[idx], idx > 0 ? items[idx - 1] : null, idx < items.length - 1 ? items[idx + 1] : null);
+      renderReadView(items[idx], idx > 0 ? items[idx - 1] : null, idx < items.length - 1 ? items[idx + 1] : null, cat);
       window.scrollTo(0, 0);
       $('read-progress').style.width = '0%';
     }
@@ -1512,7 +1742,332 @@
       }
     }
 
+    function formatKstTodayHeading() {
+      const nowKst = new Date(Date.now() + 9 * 3600 * 1000);
+      const y = nowKst.getUTCFullYear();
+      const m = nowKst.getUTCMonth() + 1;
+      const d = nowKst.getUTCDate();
+      const days = ['일', '월', '화', '수', '목', '금', '토'];
+      return `${y}년 ${m}월 ${d}일 (${days[nowKst.getUTCDay()]})`;
+    }
+
+    function renderHomeThumbs(cat, item, maxThumbs = 3) {
+      const imgs = Array.isArray(item.images) ? item.images : [];
+      if (!imgs.length) return '';
+      const shown = imgs.slice(0, maxThumbs);
+      const cls = shown.length === 1 ? 't-1' : (shown.length === 2 ? 't-2' : 't-3');
+      const extra = imgs.length - shown.length;
+      return `
+        <div class="home-thumbs ${cls}">
+          ${shown.map((rel, idx) => `
+            <div class="stream-thumb" data-cat="${escapeHtml(cat)}" data-item-id="${escapeHtml(item.id)}" data-img-idx="${idx}" data-enc-src="${escapeHtml(rel)}">
+              <span class="img-loading">이미지 불러오는 중...</span>
+              ${idx === shown.length - 1 && extra > 0 ? `<div class="stream-more-overlay">+${extra}</div>` : ''}
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function renderHomeFeature(cat, item, bulletCount = 4) {
+      if (!item) {
+        return `<div class="home-empty-inline">${NEW_ONLY ? '확인하지 않은 NEW 리포트가 없습니다.' : '표시할 리포트가 없습니다.'}</div>`;
+      }
+      const isNew = isItemNew(cat, item);
+      const { subtitle, bullets } = extractSummaryBullets(item, bulletCount);
+      const snippet = !bullets.length ? getCardSnippet(item, cat) : '';
+      const tag = cat === 'morning' ? '모닝 브리핑' : (item.session || '채팅방 여론');
+      const footLeft = item.group_count ? `${item.group_count}개 방 · ${item.total_msgs || 0}건` : '마켓 인텔리전스 리포트';
+      return `
+        <article class="home-feature ${isNew ? 'is-new' : ''}" data-open-cat="${escapeHtml(cat)}" data-open-id="${escapeHtml(item.id)}">
+          <div class="home-feat-meta">
+            <span class="home-row-tag">${escapeHtml(tag)}</span>
+            <span>·</span>
+            <span class="tabular">${escapeHtml((item.date || '').slice(0, 16))}</span>
+            ${isNew ? '<span class="new-badge show">NEW</span>' : ''}
+          </div>
+          <h3 class="home-feat-title">${escapeHtml(item.title || '')}</h3>
+          ${subtitle ? `<div class="home-feat-sub">${escapeHtml(subtitle)}</div>` : ''}
+          ${bullets.length ? `<ul class="home-bullets">${bullets.map(b => `<li>${formatInlineText(b, true)}</li>`).join('')}</ul>`
+            : (snippet ? `<div class="home-feat-sub">${escapeHtml(snippet)}</div>` : '')}
+          <div class="home-feat-foot">
+            <span>${escapeHtml(footLeft)}</span>
+            <span class="home-cta">전체 리포트 읽기 →</span>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderHomeRow(cat, item, opts = {}) {
+      const { maxThumbs = 0, showSnippet = true } = opts;
+      const isNew = isItemNew(cat, item);
+      const title = item.title || (item.translated || item.text || '').split('\n')[0].slice(0, 90);
+      const snippet = showSnippet ? getCardSnippet(item, cat) : '';
+      const imgs = Array.isArray(item.images) ? item.images : [];
+      const atts = Array.isArray(item.attachments) ? item.attachments : [];
+      const tag = cat === 'lfg' ? 'LFG'
+        : cat === 'channels' ? `@${item.channel || 'channel'}`
+        : cat === 'youtube' ? (item.channel || '유튜브')
+        : (item.session || TAB_SHORT_NAMES[cat]);
+      const dateStr = (item.date || '').slice(5, 16) || (item.date || '').slice(0, 16);
+      const thumbsHtml = maxThumbs > 0 ? renderHomeThumbs(cat, item, maxThumbs) : '';
+      return `
+        <div class="home-row ${isNew ? 'is-new' : ''} ${cat === 'lfg' && item.pinned ? 'is-pinned' : ''}" data-open-cat="${escapeHtml(cat)}" data-open-id="${escapeHtml(item.id)}">
+          <div class="home-row-meta">
+            <div class="home-row-left">
+              <span class="home-row-tag">${escapeHtml(tag)}</span>
+              ${item.pinned ? '<span class="pin-badge">📌 고정</span>' : ''}
+              ${item.translated ? '<span class="stream-tr">번역</span>' : ''}
+              ${imgs.length ? `<span class="stream-img">📷 ${imgs.length}</span>` : ''}
+              ${atts.length ? `<span class="attach-badge">📎 ${escapeHtml(atts[0].name.slice(0, 18))}${atts.length > 1 ? ` 외 ${atts.length - 1}` : ''}</span>` : ''}
+              ${isNew ? '<span class="new-badge show">NEW</span>' : ''}
+            </div>
+            <span class="tabular">${escapeHtml(dateStr)}</span>
+          </div>
+          <div class="home-row-title">${escapeHtml(title)}</div>
+          ${snippet && snippet !== title ? `<div class="home-row-snip">${escapeHtml(snippet)}</div>` : ''}
+          ${thumbsHtml}
+        </div>
+      `;
+    }
+
+    function bindHomeInteractions(box) {
+      const byCatId = new Map();
+      for (const cat of TABS) {
+        for (const it of ((DATA && DATA[cat]) || [])) {
+          byCatId.set(`${cat}:${it.id}`, it);
+        }
+      }
+
+      box.querySelectorAll('[data-jump-tab]').forEach(btn => {
+        btn.onclick = () => {
+          switchTab(btn.dataset.jumpTab, {
+            filter: btn.dataset.jumpFilter || 'ALL',
+            newOnly: btn.dataset.jumpNew === '1' ? true : null,
+            clearSearch: btn.dataset.keepSearch !== '1',
+          });
+        };
+      });
+
+      box.querySelectorAll('[data-home-lfg]').forEach(btn => {
+        btn.onclick = () => {
+          HOME_LFG_MODE = btn.dataset.homeLfg;
+          renderHome();
+        };
+      });
+
+      const resetNewBtn = $('home-reset-new-btn');
+      if (resetNewBtn) {
+        resetNewBtn.onclick = () => {
+          NEW_ONLY = false;
+          updateTabBadges();
+          renderHome();
+        };
+      }
+
+      box.querySelectorAll('.stream-thumb[data-cat][data-item-id]').forEach(thumb => {
+        thumb.onclick = (e) => {
+          e.stopPropagation();
+          const cat = thumb.dataset.cat;
+          const itemId = thumb.dataset.itemId;
+          const idx = Number(thumb.dataset.imgIdx || 0);
+          const targetItem = byCatId.get(`${cat}:${itemId}`);
+          if (markRead(cat, itemId)) {
+            updateTabBadges();
+            const row = thumb.closest('.home-row');
+            if (row) {
+              row.classList.remove('is-new');
+              row.querySelector('.new-badge')?.remove();
+            }
+          }
+          if (targetItem && targetItem.images && targetItem.images.length) {
+            openLightbox(targetItem.images, idx);
+          }
+        };
+      });
+
+      box.querySelectorAll('[data-open-cat][data-open-id]').forEach(el => {
+        el.onclick = () => openArticle(el.dataset.openId, el.dataset.openCat);
+      });
+
+      observeInlineImages(box);
+    }
+
+    function renderHomeSearch(q) {
+      const box = $('list-container');
+      const sections = [];
+      let totalMatched = 0;
+
+      for (const cat of TABS) {
+        const list = (DATA && DATA[cat]) || [];
+        const matched = list.filter(it => (!NEW_ONLY || isItemNew(cat, it)) && itemMatchesQuery(it, q));
+        if (!matched.length) continue;
+        totalMatched += matched.length;
+        const shown = matched.slice(0, 12);
+        const thumbsCap = (cat === 'lfg' || cat === 'channels') ? 3 : 0;
+        sections.push(`
+          <section class="home-sec">
+            <div class="home-sec-head">
+              <div class="home-sec-title">
+                <span class="home-sec-num">SEARCH</span>
+                <span>${escapeHtml(TAB_SHORT_NAMES[cat])}</span>
+              </div>
+              <button class="home-more-btn" data-jump-tab="${cat}" data-keep-search="1">탭에서 전체 보기 →</button>
+            </div>
+            <div>
+              ${shown.map(it => renderHomeRow(cat, it, { maxThumbs: thumbsCap, showSnippet: true })).join('')}
+            </div>
+          </section>
+        `);
+      }
+
+      if (!totalMatched) {
+        box.innerHTML = `<div class="empty-state">"${escapeHtml(q)}"에 대한 검색 결과가 없습니다.</div>`;
+        return;
+      }
+
+      box.innerHTML = `
+        <div class="home-search-head">
+          <span><strong>"${escapeHtml(q)}"</strong> 통합 검색 결과</span>
+          <span>각 섹션 상단에서 탭별 전체 결과로 이동할 수 있습니다</span>
+        </div>
+        <div class="home-search-grid">${sections.join('')}</div>
+      `;
+      bindHomeInteractions(box);
+    }
+
+    function renderHome() {
+      const box = $('list-container');
+      if (INLINE_IMG_OBSERVER) {
+        INLINE_IMG_OBSERVER.disconnect();
+        INLINE_IMG_OBSERVER = null;
+      }
+      const q = $('search-input').value.trim().toLowerCase();
+      if (q) {
+        renderHomeSearch(q);
+        return;
+      }
+
+      const pick = (cat) => {
+        const arr = (DATA && DATA[cat]) || [];
+        return NEW_ONLY ? arr.filter(x => isItemNew(cat, x)) : arr;
+      };
+
+      const morningList = pick('morning');
+      const sentimentList = pick('sentiment');
+      const youtubeList = pick('youtube');
+      const lfgRaw = pick('lfg');
+      const lfgList = HOME_LFG_MODE === 'pinned' ? lfgRaw.filter(x => x.pinned) : lfgRaw;
+      const channelList = pick('channels');
+
+      const newOrder = ['morning', 'sentiment', 'youtube', 'lfg', 'channels'];
+      const pills = [];
+      for (const cat of newOrder) {
+        const n = countNew(cat);
+        if (n > 0) {
+          pills.push(`<button class="pulse-pill" data-jump-tab="${cat}" data-jump-new="1"><span>${escapeHtml(TAB_SHORT_NAMES[cat])}</span><span class="new-badge show">NEW ${n}</span></button>`);
+        }
+      }
+
+      const pulseHtml = `
+        <section class="home-pulse">
+          <div class="home-pulse-left">
+            <span class="home-date">${escapeHtml(formatKstTodayHeading())}</span>
+            <span class="home-sub">LFG 마켓 인텔리전스 홈</span>
+          </div>
+          <div class="home-pulse-pills">
+            ${pills.length ? pills.join('') : '<span class="pulse-calm">✓ 모든 최신 알림을 확인했습니다</span>'}
+          </div>
+        </section>
+      `;
+
+      const nothingInNewOnly = NEW_ONLY &&
+        !morningList.length && !sentimentList.length && !youtubeList.length && !lfgRaw.length && !channelList.length;
+
+      if (nothingInNewOnly) {
+        box.innerHTML = `${pulseHtml}<div class="empty-state">확인하지 않은 NEW 알림이 없습니다.<br/><br/><button class="load-more-btn" id="home-reset-new-btn">전체 항목 다시 보기</button></div>`;
+        bindHomeInteractions(box);
+        return;
+      }
+
+      const secMorning = `
+        <section class="home-sec">
+          <div class="home-sec-head">
+            <div class="home-sec-title"><span class="home-sec-num">01</span><span>모닝 브리핑</span></div>
+            <button class="home-more-btn" data-jump-tab="morning">전체 보기 →</button>
+          </div>
+          ${renderHomeFeature('morning', morningList[0], 4)}
+        </section>
+      `;
+
+      const secSentiment = `
+        <section class="home-sec">
+          <div class="home-sec-head">
+            <div class="home-sec-title"><span class="home-sec-num">02</span><span>채팅방 여론</span></div>
+            <button class="home-more-btn" data-jump-tab="sentiment">전체 보기 →</button>
+          </div>
+          ${renderHomeFeature('sentiment', sentimentList[0], 3)}
+          ${sentimentList[1] ? `<div style="border-top:1px solid var(--line);">${renderHomeRow('sentiment', sentimentList[1], { showSnippet: true })}</div>` : ''}
+        </section>
+      `;
+
+      const ytShown = youtubeList.slice(0, 5);
+      const secYoutube = `
+        <section class="home-sec">
+          <div class="home-sec-head">
+            <div class="home-sec-title"><span class="home-sec-num">03</span><span>유튜브 요약</span></div>
+            <button class="home-more-btn" data-jump-tab="youtube">전체 보기 →</button>
+          </div>
+          ${ytShown.length ? `<div>${ytShown.map(it => renderHomeRow('youtube', it, { showSnippet: false })).join('')}</div>`
+            : `<div class="home-empty-inline">${NEW_ONLY ? '확인하지 않은 NEW 유튜브 요약이 없습니다.' : '표시할 유튜브 요약이 없습니다.'}</div>`}
+        </section>
+      `;
+
+      const lfgShown = lfgList.slice(0, 4);
+      const secLfg = `
+        <section class="home-sec">
+          <div class="home-sec-head">
+            <div class="home-sec-title"><span class="home-sec-num">04</span><span>LFG</span></div>
+            <div class="home-sec-right">
+              <div class="home-mini-tabs">
+                <button class="home-mini-tab ${HOME_LFG_MODE === 'recent' ? 'active' : ''}" data-home-lfg="recent">최신</button>
+                <button class="home-mini-tab ${HOME_LFG_MODE === 'pinned' ? 'active' : ''}" data-home-lfg="pinned">📌 고정</button>
+              </div>
+              <button class="home-more-btn" data-jump-tab="lfg" data-jump-filter="${HOME_LFG_MODE === 'pinned' ? 'PINNED' : 'ALL'}">전체 보기 →</button>
+            </div>
+          </div>
+          ${lfgShown.length ? `<div>${lfgShown.map(it => renderHomeRow('lfg', it, { maxThumbs: 3, showSnippet: true })).join('')}</div>`
+            : `<div class="home-empty-inline">${HOME_LFG_MODE === 'pinned' ? '표시할 고정 메모가 없습니다.' : '확인하지 않은 NEW 메모가 없습니다.'}</div>`}
+        </section>
+      `;
+
+      const chShown = channelList.slice(0, 8);
+      const secChannels = `
+        <section class="home-sec">
+          <div class="home-sec-head">
+            <div class="home-sec-title"><span class="home-sec-num">05</span><span>실시간 채널 피드</span></div>
+            <button class="home-more-btn" data-jump-tab="channels">전체 보기 →</button>
+          </div>
+          ${chShown.length ? `<div>${chShown.map(it => renderHomeRow('channels', it, { maxThumbs: 2, showSnippet: true })).join('')}</div>`
+            : `<div class="home-empty-inline">${NEW_ONLY ? '확인하지 않은 NEW 채널 피드가 없습니다.' : '표시할 채널 피드가 없습니다.'}</div>`}
+        </section>
+      `;
+
+      box.innerHTML = `
+        ${pulseHtml}
+        <div class="home-grid">
+          <div class="home-col">${secMorning}${secSentiment}${secYoutube}</div>
+          <div class="home-col">${secLfg}${secChannels}</div>
+        </div>
+      `;
+      bindHomeInteractions(box);
+    }
+
     function renderList() {
+      if (ACTIVE_TAB === 'home') {
+        renderHome();
+        return;
+      }
       const items = getFilteredItems();
       const box = $('list-container');
       if (INLINE_IMG_OBSERVER) {
@@ -1643,18 +2198,18 @@
       }
     }
 
-    function renderReadView(item, prevItem, nextItem) {
+    function renderReadView(item, prevItem, nextItem, cat = READING_TAB || ACTIVE_TAB) {
       const view = $('read-view');
       if (!item) return;
 
       const metaParts = [];
-      if (item.channel && ACTIVE_TAB !== 'lfg') metaParts.push(ACTIVE_TAB === 'channels' ? `@${item.channel}` : item.channel);
+      if (item.channel && cat !== 'lfg') metaParts.push(cat === 'channels' ? `@${item.channel}` : item.channel);
       if (item.pinned) metaParts.push('📌 고정됨');
       if (item.session) metaParts.push(item.session);
       if (item.date) metaParts.push(item.date);
       if (item.group_count) metaParts.push(`${item.group_count}개 채팅방 · ${item.total_msgs || 0}건 분석`);
 
-      const extUrl = item.url || (ACTIVE_TAB === 'channels' && item.channel ? `https://t.me/${item.channel}` : '');
+      const extUrl = item.url || (cat === 'channels' && item.channel ? `https://t.me/${item.channel}` : '');
       const linkBtn = extUrl
         ? `<a class="tool-btn" href="${escapeHtml(extUrl)}" target="_blank" rel="noopener">🔗 원문 열기</a>`
         : '';
@@ -1664,7 +2219,7 @@
       let tocHtml = '';
       let bodyHtml = '';
 
-      if (ACTIVE_TAB === 'channels' || ACTIVE_TAB === 'lfg') {
+      if (cat === 'channels' || cat === 'lfg') {
         const imgs = Array.isArray(item.images) ? item.images : [];
         let galleryHtml = '';
         if (imgs.length) {
@@ -1778,9 +2333,11 @@
         </nav>
       ` : '';
 
+      const backLabel = ACTIVE_TAB === 'home' ? '홈으로' : (TAB_LABELS[cat] || '목록으로');
+
       view.innerHTML = `
         <div class="read-topbar">
-          <button class="back-link" id="back-btn">← ${escapeHtml(TAB_LABELS[ACTIVE_TAB] || '목록으로')}</button>
+          <button class="back-link" id="back-btn">← ${escapeHtml(backLabel)}</button>
           <div class="read-tools">
             <button class="tool-btn" id="font-dec" title="글자 작게">A-</button>
             <button class="tool-btn" id="font-inc" title="글자 크게">A+</button>
@@ -1790,7 +2347,7 @@
 
         <header class="article-head">
           <div class="article-kicker">
-            <span class="k-cat">${escapeHtml(TAB_LABELS[ACTIVE_TAB] || '')}</span>
+            <span class="k-cat">${escapeHtml(TAB_LABELS[cat] || '')}</span>
             ${metaParts.map(m => `<span>· ${escapeHtml(m)}</span>`).join(' ')}
           </div>
           <h1 class="article-title">${escapeHtml(item.title || `@${item.channel}`)}</h1>
@@ -1816,10 +2373,10 @@
         };
       });
       view.querySelectorAll('[data-nav-id]').forEach(btn => {
-        btn.onclick = () => openArticle(btn.dataset.navId);
+        btn.onclick = () => openArticle(btn.dataset.navId, cat);
       });
 
-      if ((ACTIVE_TAB === 'channels' || ACTIVE_TAB === 'lfg') && Array.isArray(item.images) && item.images.length) {
+      if ((cat === 'channels' || cat === 'lfg') && Array.isArray(item.images) && item.images.length) {
         const imgs = item.images;
         view.querySelectorAll('.img-tile[data-enc-src]').forEach(tile => {
           const rel = tile.dataset.encSrc;
@@ -1873,22 +2430,10 @@
       unlockWith($('pw-input').value, $('pw-remember').checked);
     });
 
-    $('brand-home').onclick = () => exitReadMode();
+    $('brand-home').onclick = () => switchTab('home', { clearSearch: true });
 
     $('tabs').querySelectorAll('.tab').forEach(btn => {
-      btn.onclick = () => {
-        $('tabs').querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        ACTIVE_TAB = btn.dataset.tab;
-        ACTIVE_FILTER = 'ALL';
-        SELECTED_ID = null;
-        RENDER_LIMIT = PAGE_SIZE;
-        document.body.classList.remove('readmode');
-        $('read-progress').style.width = '0%';
-        renderFilters();
-        renderList();
-        window.scrollTo(0, 0);
-      };
+      btn.onclick = () => switchTab(btn.dataset.tab);
     });
 
     $('search-input').addEventListener('input', () => {
@@ -1910,7 +2455,11 @@
     };
 
     $('mark-all-read-btn').onclick = () => {
-      markAllRead(ACTIVE_TAB);
+      if (ACTIVE_TAB === 'home') {
+        TABS.forEach(t => markAllRead(t));
+      } else {
+        markAllRead(ACTIVE_TAB);
+      }
       RENDER_LIMIT = PAGE_SIZE;
       SELECTED_ID = null;
       renderAll();
