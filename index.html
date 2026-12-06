@@ -280,11 +280,13 @@
 
   <script>
     const STORAGE_KEY = 'mih_pw_v1';
+    const PAGE_SIZE = 100;
     let ENC_PAYLOAD = null;
     let DATA = null;
     let ACTIVE_TAB = 'morning';
     let ACTIVE_FILTER = 'ALL';
     let SELECTED_ID = null;
+    let RENDER_LIMIT = PAGE_SIZE;
 
     const $ = (id) => document.getElementById(id);
 
@@ -315,6 +317,11 @@
         ['decrypt']
       );
       const plainBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, aesKey, ct);
+      if (enc.comp === 'gzip') {
+        const ds = new DecompressionStream('gzip');
+        const decompressed = await new Response(new Blob([plainBuf]).stream().pipeThrough(ds)).arrayBuffer();
+        return JSON.parse(new TextDecoder().decode(decompressed));
+      }
       return JSON.parse(new TextDecoder().decode(plainBuf));
     }
 
@@ -388,12 +395,14 @@
     function renderFilters() {
       const box = $('filters');
       const list = (DATA && DATA[ACTIVE_TAB]) || [];
-      let values = [];
-      if (ACTIVE_TAB === 'youtube' || ACTIVE_TAB === 'channels') {
-        values = [...new Set(list.map(x => x.channel).filter(Boolean))];
-      } else if (ACTIVE_TAB === 'sentiment') {
-        values = [...new Set(list.map(x => x.session).filter(Boolean))];
+      const counts = new Map();
+      for (const x of list) {
+        let key = '';
+        if (ACTIVE_TAB === 'youtube' || ACTIVE_TAB === 'channels') key = x.channel;
+        else if (ACTIVE_TAB === 'sentiment') key = x.session;
+        if (key) counts.set(key, (counts.get(key) || 0) + 1);
       }
+      const values = [...counts.entries()].sort((a, b) => b[1] - a[1]).map(([k]) => k);
       if (values.length <= 1) {
         box.classList.remove('show');
         box.innerHTML = '';
@@ -403,12 +412,15 @@
       box.classList.add('show');
       const chips = ['ALL', ...values];
       box.innerHTML = chips.map(v => {
-        const label = v === 'ALL' ? '전체' : (ACTIVE_TAB === 'channels' ? `@${v}` : v);
+        const label = v === 'ALL'
+          ? `전체 (${list.length})`
+          : `${ACTIVE_TAB === 'channels' ? '@' + v : v} (${counts.get(v)})`;
         return `<button class="chip ${ACTIVE_FILTER === v ? 'active' : ''}" data-filter="${escapeHtml(v)}">${escapeHtml(label)}</button>`;
       }).join('');
       box.querySelectorAll('.chip').forEach(btn => {
         btn.onclick = () => {
           ACTIVE_FILTER = btn.dataset.filter;
+          RENDER_LIMIT = PAGE_SIZE;
           renderFilters();
           renderList();
         };
@@ -422,7 +434,8 @@
         pane.innerHTML = `<div class="detail-empty" style="padding:40px 10px;"><div>표시할 항목이 없습니다.</div></div>`;
         return;
       }
-      pane.innerHTML = items.map(item => {
+      const visible = items.slice(0, RENDER_LIMIT);
+      let cardsHtml = visible.map(item => {
         const tag = ACTIVE_TAB === 'morning' ? '모닝 브리핑'
           : ACTIVE_TAB === 'sentiment' ? (item.session || '여론')
           : ACTIVE_TAB === 'youtube' ? (item.channel || '유튜브')
@@ -441,6 +454,11 @@
         `;
       }).join('');
 
+      if (items.length > visible.length) {
+        cardsHtml += `<button class="icon-btn" id="load-more-btn" style="width:100%;margin-top:6px;padding:11px;">더 보기 (${visible.length} / ${items.length}건)</button>`;
+      }
+      pane.innerHTML = cardsHtml;
+
       pane.querySelectorAll('.card').forEach(el => {
         el.onclick = () => {
           SELECTED_ID = el.dataset.id;
@@ -449,6 +467,14 @@
           $('workspace').classList.add('mobile-detail');
         };
       });
+
+      const moreBtn = $('load-more-btn');
+      if (moreBtn) {
+        moreBtn.onclick = () => {
+          RENDER_LIMIT += PAGE_SIZE;
+          renderList();
+        };
+      }
 
       if (!SELECTED_ID || !items.some(x => x.id === SELECTED_ID)) {
         SELECTED_ID = items[0].id;
@@ -556,13 +582,14 @@
         ACTIVE_TAB = btn.dataset.tab;
         ACTIVE_FILTER = 'ALL';
         SELECTED_ID = null;
+        RENDER_LIMIT = PAGE_SIZE;
         $('workspace').classList.remove('mobile-detail');
         renderFilters();
         renderList();
       };
     });
 
-    $('search-input').addEventListener('input', () => renderList());
+    $('search-input').addEventListener('input', () => { RENDER_LIMIT = PAGE_SIZE; renderList(); });
 
     $('refresh-btn').onclick = async () => {
       const pw = localStorage.getItem(STORAGE_KEY) || $('pw-input').value;
