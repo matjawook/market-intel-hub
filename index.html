@@ -873,6 +873,128 @@
     }
     .home-search-grid { display: flex; flex-direction: column; gap: 20px; }
 
+    /* Write / Forward / Edit / PAT Modals & Action Controls */
+    .pat-dot {
+      display: inline-block; width: 7px; height: 7px; border-radius: 50%;
+      background: var(--mut); margin-right: 5px; vertical-align: middle;
+    }
+    .pat-dot.ok { background: var(--upc); }
+    .icon-btn.primary {
+      background: var(--fg); border-color: var(--fg); color: var(--bg);
+    }
+    .icon-btn.primary:hover { background: var(--acc); border-color: var(--acc); color: #fff; }
+    .row-action-btn {
+      padding: 1px 7px; border-radius: 2px; border: 1px solid var(--line-strong);
+      background: var(--bg); color: var(--mut); font-size: 11px; font-weight: 700;
+      font-family: inherit; cursor: pointer; white-space: nowrap;
+      transition: border-color .14s, color .14s, background-color .14s;
+    }
+    .row-action-btn:hover { border-color: var(--acc); color: var(--acc); background: var(--panel); }
+    .tool-btn.danger:hover { border-color: var(--dnc); color: var(--dnc); }
+    .tool-btn.accent {
+      background: var(--acc); border-color: var(--acc); color: #fff;
+    }
+    .tool-btn.accent:hover { opacity: 0.92; color: #fff; }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 450;
+      display: none; align-items: center; justify-content: center;
+      background: rgba(15, 13, 11, 0.72);
+      padding: 18px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%; max-width: 600px; max-height: 90vh;
+      background: var(--panel); color: var(--fg);
+      border: 1px solid var(--line-strong); border-radius: 2px;
+      display: flex; flex-direction: column; overflow: hidden;
+    }
+    .modal-card.narrow { max-width: 460px; }
+    .modal-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 14px 20px; border-bottom: 1px solid var(--line);
+    }
+    .modal-title { font-size: 15px; font-weight: 800; color: var(--fg); }
+    .modal-close {
+      background: none; border: none; color: var(--mut);
+      font-size: 20px; line-height: 1; cursor: pointer; padding: 2px 4px;
+    }
+    .modal-close:hover { color: var(--acc); }
+    .modal-body {
+      padding: 18px 20px; overflow-y: auto;
+      display: flex; flex-direction: column; gap: 14px;
+    }
+    .form-field { display: flex; flex-direction: column; gap: 6px; }
+    .form-label { font-size: 12px; font-weight: 700; color: var(--mut); }
+    .form-input, .form-textarea {
+      width: 100%; padding: 10px 12px; border-radius: 2px;
+      border: 1px solid var(--line-strong); background: var(--bg);
+      color: var(--fg); font-size: 14px; line-height: 1.6;
+      font-family: inherit; outline: none;
+      transition: border-color .15s;
+    }
+    .form-input:focus, .form-textarea:focus { border-color: var(--acc); }
+    .form-textarea { min-height: 180px; resize: vertical; }
+    .form-help { font-size: 12px; color: var(--mut); line-height: 1.55; word-break: keep-all; }
+    .form-checks { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; color: var(--fg); }
+    .form-checks label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; user-select: none; }
+    .form-err { font-size: 12.5px; color: var(--dnc); min-height: 16px; word-break: keep-all; }
+    .compose-img-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .compose-img-list {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px;
+      margin-top: 6px;
+    }
+    .compose-img-chip {
+      position: relative; aspect-ratio: 1 / 1;
+      border: 1px solid var(--line-strong); border-radius: 2px; overflow: hidden;
+      background: var(--bg); display: flex; align-items: center; justify-content: center;
+      font-size: 11px; color: var(--mut);
+    }
+    .compose-img-chip img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .compose-img-rm {
+      position: absolute; top: 3px; right: 3px;
+      width: 20px; height: 20px; border: none; border-radius: 2px;
+      background: rgba(15, 13, 11, 0.78); color: #fff;
+      font-size: 13px; line-height: 1; cursor: pointer;
+    }
+    .compose-img-rm:hover { background: var(--dnc); }
+    .modal-foot {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 13px 20px; border-top: 1px solid var(--line);
+      background: var(--read-panel);
+    }
+    .modal-foot-right { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+    .btn-ghost {
+      padding: 8px 14px; border-radius: 2px; border: 1px solid var(--line-strong);
+      background: transparent; color: var(--fg); font-size: 13px; font-weight: 600;
+      font-family: inherit; cursor: pointer;
+    }
+    .btn-ghost:hover { border-color: var(--fg); }
+    .btn-primary {
+      padding: 8px 18px; border-radius: 2px; border: 1px solid var(--fg);
+      background: var(--fg); color: var(--bg); font-size: 13px; font-weight: 700;
+      font-family: inherit; cursor: pointer;
+    }
+    .btn-primary:hover { background: var(--acc); border-color: var(--acc); color: #fff; }
+    .btn-primary:disabled, .btn-ghost:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-danger {
+      padding: 8px 14px; border-radius: 2px; border: 1px solid var(--dnc);
+      background: transparent; color: var(--dnc); font-size: 13px; font-weight: 700;
+      font-family: inherit; cursor: pointer;
+    }
+    .btn-danger:hover { background: var(--dnc); color: #fff; }
+
+    .toast {
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(16px);
+      z-index: 500; padding: 10px 18px; border-radius: 2px;
+      background: var(--fg); color: var(--bg);
+      font-size: 13px; font-weight: 700; box-shadow: 0 6px 22px rgba(0,0,0,0.22);
+      opacity: 0; pointer-events: none; transition: opacity .18s, transform .18s;
+      max-width: 92vw; word-break: keep-all;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .toast.err { background: var(--dnc); color: #fff; }
+
     @media (max-width: 900px) {
       .home-grid { grid-template-columns: 1fr; }
       .home-pulse { padding: 12px 14px; }
@@ -924,9 +1046,11 @@
         </div>
         <div class="top-actions">
           <input type="search" id="search-input" class="search-box" placeholder="종목·키워드·채널 검색" />
+          <button class="icon-btn primary" id="new-lfg-btn" title="새 LFG 메시지 작성">✎ 새 LFG</button>
           <button class="icon-btn" id="new-only-btn" title="안 읽은 NEW 알림만 보기">NEW만 보기</button>
           <button class="icon-btn" id="mark-all-read-btn" title="안 읽은 NEW 알림을 모두 읽음 처리 (홈에서는 전체 탭)">✓ 모두 읽음</button>
           <button class="icon-btn" id="refresh-btn" title="새로고침">↻</button>
+          <button class="icon-btn" id="settings-btn" title="쓰기 토큰(GitHub PAT) 설정"><span class="pat-dot" id="pat-dot"></span>⚙️</button>
           <button class="icon-btn" id="theme-btn" title="라이트 / 다크 전환">🌙</button>
           <button class="icon-btn" id="lock-btn" title="잠금">🔒</button>
         </div>
@@ -962,8 +1086,86 @@
     <div class="lb-counter" id="lb-counter"></div>
   </div>
 
+  <!-- LFG Compose / Forward / Edit Modal -->
+  <div class="modal-backdrop" id="lfg-modal" aria-hidden="true">
+    <form class="modal-card" id="lfg-form">
+      <div class="modal-head">
+        <span class="modal-title" id="lfg-modal-title">새 LFG 메시지 작성</span>
+        <button type="button" class="modal-close" id="lfg-modal-close" title="닫기 (Esc)">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-field" id="lfg-comment-wrap" style="display:none;">
+          <label class="form-label" for="lfg-comment">내 코멘트 (선택 · 본문 상단에 추가됨)</label>
+          <textarea class="form-textarea" id="lfg-comment" style="min-height:76px;" placeholder="이 글에 대한 생각이나 메모를 적어주세요"></textarea>
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="lfg-title">제목 (선택 · 비우면 본문 첫 줄 사용)</label>
+          <input type="text" class="form-input" id="lfg-title" maxlength="100" placeholder="짧은 제목 (선택)" />
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="lfg-text">본문 <span style="font-weight:500;">(이미지 Ctrl+V 붙여넣기 / Ctrl+Enter 저장)</span></label>
+          <textarea class="form-textarea" id="lfg-text" placeholder="메모나 인사이트를 작성하세요"></textarea>
+        </div>
+        <div class="form-field">
+          <div class="compose-img-bar">
+            <label class="btn-ghost" for="lfg-file-input" style="display:inline-flex;align-items:center;gap:5px;padding:6px 11px;font-size:12px;">📷 이미지 첨부</label>
+            <input type="file" id="lfg-file-input" accept="image/*" multiple style="display:none;" />
+            <span class="form-help">최대 10장 · 자동 암호화 업로드</span>
+          </div>
+          <div class="compose-img-list" id="lfg-img-list" style="display:none;"></div>
+        </div>
+        <div class="form-checks">
+          <label><input type="checkbox" id="lfg-pinned" /> 📌 상단 고정</label>
+          <label><input type="checkbox" id="lfg-sync-tg" checked /> 📨 텔레그램 LFG 채널에도 동기화</label>
+        </div>
+        <div class="form-err" id="lfg-form-err"></div>
+      </div>
+      <div class="modal-foot">
+        <span class="form-help" id="lfg-modal-status"></span>
+        <div class="modal-foot-right">
+          <button type="button" class="btn-ghost" id="lfg-modal-cancel">취소</button>
+          <button type="submit" class="btn-primary" id="lfg-modal-submit">저장</button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <!-- GitHub PAT Settings Modal -->
+  <div class="modal-backdrop" id="pat-modal" aria-hidden="true">
+    <form class="modal-card narrow" id="pat-form">
+      <div class="modal-head">
+        <span class="modal-title">쓰기 토큰 (GitHub PAT) 설정</span>
+        <button type="button" class="modal-close" id="pat-modal-close" title="닫기">×</button>
+      </div>
+      <div class="modal-body">
+        <p class="form-help">
+          웹에서 새 LFG 작성·수정·전송을 저장하려면 저장소(<code>matjawook/market-intel-hub</code>)의 <strong>Contents (Read and write)</strong> 권한이 있는 Fine-grained PAT가 필요합니다.<br/>
+          토큰은 이 브라우저의 <code>localStorage</code>에만 저장되며 공개 저장소에는 절대 업로드되지 않습니다.
+        </p>
+        <div class="form-field">
+          <label class="form-label" for="pat-input">GitHub Personal Access Token</label>
+          <input type="password" class="form-input" id="pat-input" placeholder="github_pat_..." autocomplete="off" />
+        </div>
+        <div class="form-help" id="pat-status-msg"></div>
+        <div class="form-err" id="pat-err"></div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn-danger" id="pat-clear-btn">토큰 삭제</button>
+        <div class="modal-foot-right">
+          <button type="button" class="btn-ghost" id="pat-modal-cancel">닫기</button>
+          <button type="submit" class="btn-primary" id="pat-save-btn">연결 확인 및 저장</button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
   <script>
     const STORAGE_KEY = 'mih_pw_v1';
+    const GH_PAT_KEY = 'mih_gh_pat_v1';
+    const GH_REPO = 'matjawook/market-intel-hub';
+    const GH_BRANCH = 'main';
     const READ_STATE_KEY = 'mih_read_state_v1';
     const FONT_SIZE_KEY = 'mih_font_size_v1';
     const THEME_KEY = 'mih_theme_v1';
@@ -988,6 +1190,7 @@
     let ENC_PAYLOAD = null;
     let DATA = null;
     let MEDIA_KEY = null;
+    let SESSION_PW = '';
     const IMG_URL_CACHE = new Map();
     let LB_IMAGES = [];
     let LB_INDEX = 0;
@@ -1112,7 +1315,57 @@
       const bin = atob(b64);
       const out = new Uint8Array(bin.length);
       for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
-      return out;
+      return new Uint8Array(out.buffer);
+    }
+
+    function bytesToB64(bytes) {
+      const u8 = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+      let bin = '';
+      const CHUNK = 0x8000;
+      for (let i = 0; i < u8.length; i += CHUNK) {
+        bin += String.fromCharCode.apply(null, u8.subarray(i, i + CHUNK));
+      }
+      return btoa(bin);
+    }
+
+    async function encryptPayload(data, password) {
+      const salt = crypto.getRandomValues(new Uint8Array(16));
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const iter = 120000;
+      const baseKey = await crypto.subtle.importKey(
+        'raw',
+        new TextEncoder().encode(password),
+        'PBKDF2',
+        false,
+        ['deriveKey']
+      );
+      const aesKey = await crypto.subtle.deriveKey(
+        { name: 'PBKDF2', salt, iterations: iter, hash: 'SHA-256' },
+        baseKey,
+        { name: 'AES-GCM', length: 256 },
+        false,
+        ['encrypt']
+      );
+      const plaintext = new TextEncoder().encode(JSON.stringify(data));
+      const cs = new CompressionStream('gzip');
+      const compressed = await new Response(new Blob([plaintext]).stream().pipeThrough(cs)).arrayBuffer();
+      const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, aesKey, compressed);
+      const counts = {};
+      for (const k of TABS) {
+        counts[k] = Array.isArray(data[k]) ? data[k].length : 0;
+      }
+      return {
+        v: 2,
+        alg: 'AES-256-GCM',
+        comp: 'gzip',
+        kdf: 'PBKDF2-SHA256',
+        iter,
+        salt: bytesToB64(salt),
+        iv: bytesToB64(iv),
+        ct: bytesToB64(new Uint8Array(ct)),
+        updated_at: data.updated_at || new Date(Date.now() + 9 * 3600 * 1000).toISOString().replace('T', ' ').slice(0, 19),
+        counts,
+      };
     }
 
     async function decryptPayload(enc, password) {
@@ -1157,8 +1410,217 @@
         baseKey,
         { name: 'AES-GCM', length: 256 },
         false,
-        ['decrypt']
+        ['encrypt', 'decrypt']
       );
+    }
+
+    async function encryptMediaBytes(rawBytes, mediaKey = MEDIA_KEY) {
+      if (!mediaKey) throw new Error('Media key unavailable');
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const ctBuf = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, mediaKey, rawBytes);
+      const ct = new Uint8Array(ctBuf);
+      const out = new Uint8Array(12 + ct.length);
+      out.set(iv, 0);
+      out.set(ct, 12);
+      return out;
+    }
+
+    let TOAST_TIMER = null;
+    function showToast(msg, isErr = false) {
+      const el = $('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.toggle('err', Boolean(isErr));
+      el.classList.add('show');
+      clearTimeout(TOAST_TIMER);
+      TOAST_TIMER = setTimeout(() => el.classList.remove('show'), 3200);
+    }
+
+    function updatePatDot() {
+      const dot = $('pat-dot');
+      if (dot) dot.classList.toggle('ok', Boolean(localStorage.getItem(GH_PAT_KEY)));
+    }
+
+    function getWriteAuth() {
+      const pat = (localStorage.getItem(GH_PAT_KEY) || '').trim();
+      const pw = (SESSION_PW || localStorage.getItem(STORAGE_KEY) || $('pw-input').value || '').trim();
+      return { pat, pw };
+    }
+
+    function ghHeaders(pat, extra = {}) {
+      return Object.assign({
+        Authorization: `Bearer ${pat}`,
+        Accept: 'application/vnd.github+json',
+        'X-GitHub-Api-Version': '2022-11-28',
+      }, extra);
+    }
+
+    async function ghFetchPayloadForWrite(pat, password) {
+      const dirRes = await fetch(`https://api.github.com/repos/${GH_REPO}/contents/data?ref=${GH_BRANCH}&t=${Date.now()}`, {
+        headers: ghHeaders(pat),
+        cache: 'no-store',
+      });
+      if (!dirRes.ok) throw new Error(`GitHub 조회 실패 (HTTP ${dirRes.status})`);
+      const entries = await dirRes.json();
+      const entry = Array.isArray(entries) ? entries.find(e => e.name === 'payload.enc.json') : null;
+      if (!entry || !entry.sha) throw new Error('payload.enc.json SHA를 찾을 수 없습니다.');
+
+      const blobRes = await fetch(`https://api.github.com/repos/${GH_REPO}/git/blobs/${entry.sha}`, {
+        headers: ghHeaders(pat),
+        cache: 'no-store',
+      });
+      if (!blobRes.ok) throw new Error(`Blob 조회 실패 (HTTP ${blobRes.status})`);
+      const blobObj = await blobRes.json();
+      const rawBytes = b64ToBytes((blobObj.content || '').replace(/\s+/g, ''));
+      const encObj = JSON.parse(new TextDecoder().decode(rawBytes));
+      const store = await decryptPayload(encObj, password);
+      if (!Array.isArray(store.deleted_lfg_ids)) store.deleted_lfg_ids = [];
+      return { sha: entry.sha, store };
+    }
+
+    async function ghPutContent(pat, path, bytes, message, sha = null) {
+      const body = {
+        message,
+        content: bytesToB64(bytes),
+        branch: GH_BRANCH,
+      };
+      if (sha) body.sha = sha;
+      const res = await fetch(`https://api.github.com/repos/${GH_REPO}/contents/${path}`, {
+        method: 'PUT',
+        headers: ghHeaders(pat, { 'Content-Type': 'application/json' }),
+        body: JSON.stringify(body),
+      });
+      if (!res.ok) {
+        const errTxt = await res.text().catch(() => '');
+        const err = new Error(`GitHub 저장 실패 (HTTP ${res.status}): ${errTxt.slice(0, 120)}`);
+        err.status = res.status;
+        throw err;
+      }
+      return res.json();
+    }
+
+    async function savePayloadWithRetry(mutatorFn, commitMsg) {
+      const { pat, pw } = getWriteAuth();
+      if (!pat) throw new Error('GitHub PAT 토큰이 설정되지 않았습니다.');
+      if (!pw) throw new Error('대시보드 암호가 확인되지 않았습니다.');
+
+      for (let attempt = 0; attempt < 3; attempt++) {
+        const { sha, store } = await ghFetchPayloadForWrite(pat, pw);
+        await mutatorFn(store);
+        store.updated_at = kstNowStr();
+        const encObj = await encryptPayload(store, pw);
+        const encBytes = new TextEncoder().encode(JSON.stringify(encObj));
+        try {
+          await ghPutContent(pat, 'data/payload.enc.json', encBytes, commitMsg, sha);
+          ENC_PAYLOAD = encObj;
+          DATA = store;
+          renderAll();
+          if (document.body.classList.contains('readmode') && READING_TAB === 'lfg' && SELECTED_ID) {
+            const items = DATA.lfg || [];
+            const idx = items.findIndex(x => String(x.id) === String(SELECTED_ID));
+            if (idx !== -1) {
+              renderReadView(items[idx], idx > 0 ? items[idx - 1] : null, idx < items.length - 1 ? items[idx + 1] : null, 'lfg');
+            }
+          }
+          return store;
+        } catch (e) {
+          if (e.status === 409 && attempt < 2) {
+            await new Promise(r => setTimeout(r, 800));
+            continue;
+          }
+          throw e;
+        }
+      }
+      throw new Error('동시 수정 충돌(409)로 저장하지 못했습니다. 다시 시도해주세요.');
+    }
+
+    async function queueLfgOutbox(opObj) {
+      const { pat, pw } = getWriteAuth();
+      if (!pat || !pw) return;
+
+      for (let attempt = 0; attempt < 3; attempt++) {
+        let sha = null;
+        let plain = { v: 1, updated_at: kstNowStr(), ops: [] };
+        const res = await fetch(`https://api.github.com/repos/${GH_REPO}/contents/data/lfg_outbox.enc.json?ref=${GH_BRANCH}&t=${Date.now()}`, {
+          headers: ghHeaders(pat),
+          cache: 'no-store',
+        });
+        if (res.ok) {
+          const obj = await res.json();
+          sha = obj.sha;
+          if (obj.content) {
+            const rawBytes = b64ToBytes(obj.content.replace(/\s+/g, ''));
+            const encObj = JSON.parse(new TextDecoder().decode(rawBytes));
+            plain = await decryptPayload(encObj, pw);
+          }
+        } else if (res.status !== 404) {
+          throw new Error(`Outbox 조회 실패 (HTTP ${res.status})`);
+        }
+        if (!Array.isArray(plain.ops)) plain.ops = [];
+        plain.ops.push(opObj);
+        plain.updated_at = kstNowStr();
+        const encOut = await encryptPayload(plain, pw);
+        const encBytes = new TextEncoder().encode(JSON.stringify(encOut));
+        try {
+          await ghPutContent(pat, 'data/lfg_outbox.enc.json', encBytes, `chore(outbox): ${opObj.op} ${opObj.item_id}`, sha);
+          return;
+        } catch (e) {
+          if (e.status === 409 && attempt < 2) {
+            await new Promise(r => setTimeout(r, 800));
+            continue;
+          }
+          throw e;
+        }
+      }
+    }
+
+    async function resizeImageToWebpOrJpeg(file) {
+      const bitmap = await createImageBitmap(file);
+      const maxDim = 1280;
+      const scale = Math.min(1, maxDim / Math.max(bitmap.width, bitmap.height));
+      const w = Math.max(1, Math.round(bitmap.width * scale));
+      const h = Math.max(1, Math.round(bitmap.height * scale));
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(bitmap, 0, 0, w, h);
+      bitmap.close();
+
+      const toBlob = (mime, q) => new Promise(res => canvas.toBlob(res, mime, q));
+      let blob = await toBlob('image/webp', 0.82);
+      let ext = 'webp';
+      if (!blob || blob.type !== 'image/webp') {
+        blob = await toBlob('image/jpeg', 0.84);
+        ext = 'jpg';
+      }
+      const buf = await blob.arrayBuffer();
+      return { bytes: new Uint8Array(buf), ext, mime: blob.type || (ext === 'webp' ? 'image/webp' : 'image/jpeg') };
+    }
+
+    async function uploadEncryptedImage(pat, file, mediaId) {
+      const { bytes, ext, mime } = await resizeImageToWebpOrJpeg(file);
+      const encBytes = await encryptMediaBytes(bytes);
+      const relPath = `data/media/${mediaId}.${ext}.enc`;
+      await ghPutContent(pat, relPath, encBytes, `chore(media): add ${mediaId}`, null);
+      const objUrl = URL.createObjectURL(new Blob([bytes], { type: mime }));
+      IMG_URL_CACHE.set(relPath, objUrl);
+      return relPath;
+    }
+
+    async function testAndSavePat(pat) {
+      const res = await fetch(`https://api.github.com/repos/${GH_REPO}`, {
+        headers: ghHeaders(pat),
+        cache: 'no-store',
+      });
+      if (!res.ok) throw new Error(`GitHub 인증 실패 (HTTP ${res.status})`);
+      const repoInfo = await res.json();
+      if (repoInfo.permissions && !repoInfo.permissions.push) {
+        throw new Error('저장소 Contents 쓰기 권한이 없는 토큰입니다.');
+      }
+      localStorage.setItem(GH_PAT_KEY, pat);
+      updatePatDot();
+      return repoInfo;
     }
 
     async function loadEncryptedImage(relPath) {
@@ -1811,6 +2273,11 @@
         : (item.session || TAB_SHORT_NAMES[cat]);
       const dateStr = (item.date || '').slice(5, 16) || (item.date || '').slice(0, 16);
       const thumbsHtml = maxThumbs > 0 ? renderHomeThumbs(cat, item, maxThumbs) : '';
+      const rowActions = cat === 'channels'
+        ? `<button type="button" class="row-action-btn" data-forward-cat="channels" data-forward-id="${escapeHtml(item.id)}">↗ LFG</button>`
+        : cat === 'lfg'
+        ? `<button type="button" class="row-action-btn" data-edit-id="${escapeHtml(item.id)}">✎ 수정</button>`
+        : '';
       return `
         <div class="home-row ${isNew ? 'is-new' : ''} ${cat === 'lfg' && item.pinned ? 'is-pinned' : ''}" data-open-cat="${escapeHtml(cat)}" data-open-id="${escapeHtml(item.id)}">
           <div class="home-row-meta">
@@ -1822,7 +2289,10 @@
               ${atts.length ? `<span class="attach-badge">📎 ${escapeHtml(atts[0].name.slice(0, 18))}${atts.length > 1 ? ` 외 ${atts.length - 1}` : ''}</span>` : ''}
               ${isNew ? '<span class="new-badge show">NEW</span>' : ''}
             </div>
-            <span class="tabular">${escapeHtml(dateStr)}</span>
+            <div style="display:flex;align-items:center;gap:6px;">
+              ${rowActions}
+              <span class="tabular">${escapeHtml(dateStr)}</span>
+            </div>
           </div>
           <div class="home-row-title">${escapeHtml(title)}</div>
           ${snippet && snippet !== title ? `<div class="home-row-snip">${escapeHtml(snippet)}</div>` : ''}
@@ -1838,6 +2308,22 @@
           byCatId.set(`${cat}:${it.id}`, it);
         }
       }
+
+      box.querySelectorAll('[data-forward-cat][data-forward-id]').forEach(btn => {
+        btn.onclick = (e) => {
+          e.stopPropagation();
+          const it = byCatId.get(`${btn.dataset.forwardCat}:${btn.dataset.forwardId}`);
+          if (it) openLfgModal({ mode: 'forward', sourceCat: btn.dataset.forwardCat, sourceItem: it });
+        };
+      });
+
+      box.querySelectorAll('[data-edit-id]').forEach(btn => {
+        btn.onclick = (e) => {
+          e.stopPropagation();
+          const it = byCatId.get(`lfg:${btn.dataset.editId}`);
+          if (it) openLfgModal({ mode: 'edit', editItem: it });
+        };
+      });
 
       box.querySelectorAll('[data-jump-tab]').forEach(btn => {
         btn.onclick = () => {
@@ -2105,6 +2591,11 @@
               </div>
             `;
           }
+          const rowActions = ACTIVE_TAB === 'channels'
+            ? `<button type="button" class="row-action-btn" data-forward-id="${escapeHtml(item.id)}">↗ LFG</button>`
+            : ACTIVE_TAB === 'lfg'
+            ? `<button type="button" class="row-action-btn" data-edit-id="${escapeHtml(item.id)}">✎ 수정</button>`
+            : '';
           return `
             <div class="stream-row ${isNew ? 'is-new' : ''} ${item.pinned ? 'is-pinned' : ''}" data-id="${escapeHtml(item.id)}">
               <div class="stream-meta">
@@ -2116,7 +2607,10 @@
                   ${attCount > 0 ? `<span class="attach-badge">📎 ${escapeHtml(item.attachments[0].name.slice(0, 22))}${attCount > 1 ? ` 외 ${attCount - 1}` : ''}</span>` : ''}
                   ${isNew ? '<span class="new-badge show">NEW</span>' : ''}
                 </div>
-                <span class="tabular">${escapeHtml((item.date || '').slice(0, 16))}</span>
+                <div style="display:flex;align-items:center;gap:8px;">
+                  ${rowActions}
+                  <span class="tabular">${escapeHtml((item.date || '').slice(0, 16))}</span>
+                </div>
               </div>
               <div class="stream-title">${escapeHtml(title)}</div>
               ${snippet && snippet !== title ? `<div class="stream-snippet">${escapeHtml(snippet)}</div>` : ''}
@@ -2162,6 +2656,20 @@
       box.innerHTML = html;
 
       const byId = new Map(visible.map(it => [String(it.id), it]));
+      box.querySelectorAll('.row-action-btn[data-forward-id]').forEach(btn => {
+        btn.onclick = (e) => {
+          e.stopPropagation();
+          const targetItem = byId.get(String(btn.dataset.forwardId));
+          if (targetItem) openLfgModal({ mode: 'forward', sourceCat: ACTIVE_TAB, sourceItem: targetItem });
+        };
+      });
+      box.querySelectorAll('.row-action-btn[data-edit-id]').forEach(btn => {
+        btn.onclick = (e) => {
+          e.stopPropagation();
+          const targetItem = byId.get(String(btn.dataset.editId));
+          if (targetItem) openLfgModal({ mode: 'edit', editItem: targetItem });
+        };
+      });
       box.querySelectorAll('.stream-thumb[data-item-id]').forEach(thumb => {
         thumb.onclick = (e) => {
           e.stopPropagation();
@@ -2334,11 +2842,19 @@
       ` : '';
 
       const backLabel = ACTIVE_TAB === 'home' ? '홈으로' : (TAB_LABELS[cat] || '목록으로');
+      const lfgTools = cat === 'lfg'
+        ? `
+          <button class="tool-btn" id="edit-lfg-btn">✎ 수정</button>
+          <button class="tool-btn" id="pin-lfg-btn">${item.pinned ? '📌 고정 해제' : '📌 고정'}</button>
+          <button class="tool-btn danger" id="del-lfg-btn">🗑 삭제</button>
+        `
+        : `<button class="tool-btn accent" id="send-to-lfg-btn">↗ LFG로 보내기</button>`;
 
       view.innerHTML = `
         <div class="read-topbar">
           <button class="back-link" id="back-btn">← ${escapeHtml(backLabel)}</button>
           <div class="read-tools">
+            ${lfgTools}
             <button class="tool-btn" id="font-dec" title="글자 작게">A-</button>
             <button class="tool-btn" id="font-inc" title="글자 크게">A+</button>
             ${linkBtn}
@@ -2366,6 +2882,22 @@
       $('back-btn').onclick = () => exitReadMode();
       $('font-dec').onclick = () => changeFontSize(-1);
       $('font-inc').onclick = () => changeFontSize(1);
+      const sendLfgBtn = $('send-to-lfg-btn');
+      if (sendLfgBtn) {
+        sendLfgBtn.onclick = () => openLfgModal({ mode: 'forward', sourceCat: cat, sourceItem: item });
+      }
+      const editLfgBtn = $('edit-lfg-btn');
+      if (editLfgBtn) {
+        editLfgBtn.onclick = () => openLfgModal({ mode: 'edit', editItem: item });
+      }
+      const pinLfgBtn = $('pin-lfg-btn');
+      if (pinLfgBtn) {
+        pinLfgBtn.onclick = () => togglePinLfgItem(item);
+      }
+      const delLfgBtn = $('del-lfg-btn');
+      if (delLfgBtn) {
+        delLfgBtn.onclick = () => deleteLfgItem(item);
+      }
       view.querySelectorAll('.toc-chip').forEach(btn => {
         btn.onclick = () => {
           const el = document.getElementById(btn.dataset.toc);
@@ -2398,6 +2930,7 @@
     function renderAll() {
       const dt = (DATA.updated_at || '').replace('T', ' ').slice(0, 16);
       $('updated-badge').textContent = `갱신 ${dt}`;
+      updatePatDot();
       updateTabBadges();
       renderFilters();
       renderList();
@@ -2411,6 +2944,7 @@
         if (!ENC_PAYLOAD) await fetchEncrypted();
         DATA = await decryptPayload(ENC_PAYLOAD, password);
         MEDIA_KEY = await deriveMediaKey(password);
+        SESSION_PW = password;
         if (remember) localStorage.setItem(STORAGE_KEY, password);
         else localStorage.removeItem(STORAGE_KEY);
         $('lock-screen').style.display = 'none';
@@ -2422,6 +2956,368 @@
       } finally {
         $('unlock-btn').disabled = false;
         $('unlock-btn').textContent = '잠금 해제';
+      }
+    }
+
+    // LFG Compose / Forward / Edit & PAT Modal Logic
+    let MODAL_CTX = { mode: 'create', editItem: null, sourceCat: null, sourceItem: null, images: [] };
+    let PENDING_AFTER_PAT = null;
+
+    function buildForwardPrefill(cat, item) {
+      if (cat === 'channels') {
+        const ch = item.channel ? `@${item.channel}` : '채널';
+        const dt = (item.date || '').slice(0, 16);
+        const content = (item.translated || item.text || '').trim();
+        const url = item.url || (item.channel ? `https://t.me/${item.channel}` : '');
+        return {
+          title: item.title || `${ch} 메모`,
+          text: `[출처: ${ch} · ${dt}]\n\n${content}${url ? `\n\n원문: ${url}` : ''}`.trim(),
+          images: Array.isArray(item.images) ? item.images.map(rel => ({ kind: 'existing', rel })) : [],
+        };
+      }
+      const { bullets } = extractSummaryBullets(item, 5);
+      const bulletStr = bullets.length ? bullets.map(b => `• ${b}`).join('\n') : getCardSnippet(item, cat);
+      const dt = (item.date || '').slice(0, 16);
+      const urlLine = item.url ? `\n\n링크: ${item.url}` : '';
+      return {
+        title: item.title || TAB_SHORT_NAMES[cat] || '인텔 요약',
+        text: `[출처: ${TAB_SHORT_NAMES[cat] || cat} · ${dt}]\n${item.title || ''}\n\n${bulletStr}${urlLine}`.trim(),
+        images: [],
+      };
+    }
+
+    function renderComposeImages() {
+      const box = $('lfg-img-list');
+      const imgs = MODAL_CTX.images || [];
+      if (!imgs.length) {
+        box.style.display = 'none';
+        box.innerHTML = '';
+        return;
+      }
+      box.style.display = 'grid';
+      box.innerHTML = imgs.map((entry, idx) => `
+        <div class="compose-img-chip" data-cidx="${idx}">
+          <span style="font-size:11px;">로딩…</span>
+          <button type="button" class="compose-img-rm" data-rm-idx="${idx}" title="제거">×</button>
+        </div>
+      `).join('');
+
+      imgs.forEach((entry, idx) => {
+        const chip = box.querySelector(`.compose-img-chip[data-cidx="${idx}"]`);
+        if (!chip) return;
+        const setImgUrl = (url) => {
+          const rm = chip.querySelector('.compose-img-rm');
+          chip.innerHTML = `<img src="${url}" alt="미리보기" />`;
+          if (rm) chip.appendChild(rm);
+        };
+        if (entry.kind === 'existing') {
+          loadEncryptedImage(entry.rel).then(setImgUrl).catch(() => {});
+        } else if (entry.previewUrl) {
+          setImgUrl(entry.previewUrl);
+        }
+      });
+
+      box.querySelectorAll('.compose-img-rm').forEach(btn => {
+        btn.onclick = () => {
+          const i = Number(btn.dataset.rmIdx);
+          const removed = MODAL_CTX.images.splice(i, 1)[0];
+          if (removed && removed.previewUrl) {
+            try { URL.revokeObjectURL(removed.previewUrl); } catch (e) {}
+          }
+          renderComposeImages();
+        };
+      });
+    }
+
+    function addComposeFiles(fileList) {
+      const remain = 10 - (MODAL_CTX.images || []).length;
+      if (remain <= 0) {
+        showToast('이미지는 최대 10장까지 첨부할 수 있습니다.', true);
+        return;
+      }
+      const files = [...fileList].filter(f => (f.type || '').startsWith('image/')).slice(0, remain);
+      for (const file of files) {
+        MODAL_CTX.images.push({
+          kind: 'new',
+          file,
+          previewUrl: URL.createObjectURL(file),
+        });
+      }
+      renderComposeImages();
+    }
+
+    function closeLfgModal() {
+      for (const entry of (MODAL_CTX.images || [])) {
+        if (entry.previewUrl) {
+          try { URL.revokeObjectURL(entry.previewUrl); } catch (e) {}
+        }
+      }
+      MODAL_CTX.images = [];
+      $('lfg-modal').classList.remove('open');
+      $('lfg-form-err').textContent = '';
+      $('lfg-modal-status').textContent = '';
+    }
+
+    function openPatModal(afterFn = null) {
+      PENDING_AFTER_PAT = afterFn;
+      const saved = localStorage.getItem(GH_PAT_KEY) || '';
+      $('pat-input').value = saved;
+      $('pat-err').textContent = '';
+      $('pat-status-msg').textContent = saved ? '현재 브라우저에 토큰이 저장되어 있습니다.' : '아직 등록된 쓰기 토큰이 없습니다.';
+      $('pat-modal').classList.add('open');
+      setTimeout(() => $('pat-input').focus(), 40);
+    }
+
+    function closePatModal() {
+      $('pat-modal').classList.remove('open');
+      $('pat-err').textContent = '';
+      PENDING_AFTER_PAT = null;
+    }
+
+    function openLfgModal(opts = {}) {
+      const { mode = 'create', sourceCat = null, sourceItem = null, editItem = null } = opts;
+      const { pat } = getWriteAuth();
+      if (!pat) {
+        openPatModal(() => openLfgModal(opts));
+        return;
+      }
+      MODAL_CTX = { mode, sourceCat, sourceItem, editItem, images: [] };
+      $('lfg-form-err').textContent = '';
+      $('lfg-modal-status').textContent = '';
+      $('lfg-file-input').value = '';
+
+      if (mode === 'edit' && editItem) {
+        $('lfg-modal-title').textContent = 'LFG 메시지 수정';
+        $('lfg-comment-wrap').style.display = 'none';
+        $('lfg-comment').value = '';
+        $('lfg-title').value = editItem.title || '';
+        $('lfg-text').value = editItem.text || '';
+        $('lfg-pinned').checked = Boolean(editItem.pinned);
+        $('lfg-sync-tg').checked = true;
+        MODAL_CTX.images = Array.isArray(editItem.images) ? editItem.images.map(rel => ({ kind: 'existing', rel })) : [];
+      } else if (mode === 'forward' && sourceItem) {
+        $('lfg-modal-title').textContent = 'LFG로 보내기';
+        $('lfg-comment-wrap').style.display = 'flex';
+        $('lfg-comment').value = '';
+        const pre = buildForwardPrefill(sourceCat, sourceItem);
+        $('lfg-title').value = pre.title.slice(0, 100);
+        $('lfg-text').value = pre.text;
+        $('lfg-pinned').checked = false;
+        $('lfg-sync-tg').checked = true;
+        MODAL_CTX.images = pre.images;
+      } else {
+        $('lfg-modal-title').textContent = '새 LFG 메시지 작성';
+        $('lfg-comment-wrap').style.display = 'none';
+        $('lfg-comment').value = '';
+        $('lfg-title').value = '';
+        $('lfg-text').value = '';
+        $('lfg-pinned').checked = false;
+        $('lfg-sync-tg').checked = true;
+      }
+
+      renderComposeImages();
+      $('lfg-modal').classList.add('open');
+      setTimeout(() => {
+        if (mode === 'forward') $('lfg-comment').focus();
+        else $('lfg-text').focus();
+      }, 40);
+    }
+
+    async function submitLfgModal(e) {
+      if (e) e.preventDefault();
+      const { pat } = getWriteAuth();
+      if (!pat) {
+        openPatModal(() => submitLfgModal());
+        return;
+      }
+
+      const comment = $('lfg-comment').value.trim();
+      let bodyText = $('lfg-text').value.trim();
+      if (MODAL_CTX.mode === 'forward' && comment) {
+        bodyText = bodyText ? `💬 ${comment}\n\n${bodyText}` : comment;
+      }
+      const rawTitle = $('lfg-title').value.trim();
+      const pinned = $('lfg-pinned').checked;
+      const syncTg = $('lfg-sync-tg').checked;
+      const hasAnyImages = (MODAL_CTX.images || []).length > 0;
+
+      if (!bodyText && !hasAnyImages) {
+        $('lfg-form-err').textContent = '본문이나 이미지를 최소 1개 이상 입력해주세요.';
+        return;
+      }
+
+      const submitBtn = $('lfg-modal-submit');
+      const cancelBtn = $('lfg-modal-cancel');
+      submitBtn.disabled = true;
+      cancelBtn.disabled = true;
+      $('lfg-form-err').textContent = '';
+
+      try {
+        const nowStr = kstNowStr();
+        const isEdit = MODAL_CTX.mode === 'edit' && MODAL_CTX.editItem;
+        const itemId = isEdit ? String(MODAL_CTX.editItem.id) : `web_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+
+        const finalImages = [];
+        let newImgSeq = 0;
+        for (const entry of (MODAL_CTX.images || [])) {
+          if (entry.kind === 'existing') {
+            finalImages.push(entry.rel);
+          } else if (entry.kind === 'new' && entry.file) {
+            newImgSeq++;
+            $('lfg-modal-status').textContent = `이미지 암호화 업로드 중 (${newImgSeq})...`;
+            const mid = `${itemId.replace(/[^A-Za-z0-9_-]/g, '_')}_${Date.now().toString(36)}_${newImgSeq}`;
+            const rel = await uploadEncryptedImage(pat, entry.file, mid);
+            finalImages.push(rel);
+          }
+        }
+
+        const fallbackTitle = bodyText
+          ? bodyText.split('\n')[0].slice(0, 80)
+          : (finalImages.length > 1 ? `📷 이미지 (${finalImages.length}장)` : '📷 이미지');
+        const finalTitle = rawTitle || fallbackTitle;
+
+        $('lfg-modal-status').textContent = '암호화 페이로드 저장 중...';
+
+        if (isEdit) {
+          const targetId = itemId;
+          await savePayloadWithRetry((store) => {
+            store.lfg = store.lfg || [];
+            const idx = store.lfg.findIndex(x => String(x.id) === targetId);
+            if (idx === -1) throw new Error('원격 데이터에서 해당 글을 찾을 수 없습니다.');
+            const prev = store.lfg[idx];
+            const updated = Object.assign({}, prev, {
+              title: finalTitle,
+              text: bodyText.slice(0, 6000),
+              pinned,
+              edited_at: nowStr,
+            });
+            if (finalImages.length) updated.images = finalImages;
+            else delete updated.images;
+            store.lfg[idx] = updated;
+          }, `chore(lfg): edit ${targetId}`);
+
+          if (syncTg) {
+            $('lfg-modal-status').textContent = '텔레그램 LFG 동기화 큐 등록 중...';
+            await queueLfgOutbox({
+              op_id: `op_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+              op: 'edit',
+              item_id: targetId,
+              tg_msg_id: MODAL_CTX.editItem.tg_msg_id || null,
+              title: finalTitle,
+              text: bodyText.slice(0, 4096),
+              pinned,
+              created_at: nowStr,
+            });
+          }
+          closeLfgModal();
+          showToast(syncTg ? '수정 완료 (30초 내 텔레그램 LFG 반영)' : '웹 LFG 수정 완료');
+        } else {
+          const newItem = {
+            id: itemId,
+            sort_key: nowStr,
+            date: nowStr.slice(0, 16),
+            channel: 'lfg',
+            title: finalTitle,
+            text: bodyText.slice(0, 6000),
+            edited_at: nowStr,
+          };
+          if (pinned) newItem.pinned = true;
+          if (finalImages.length) newItem.images = finalImages;
+
+          await savePayloadWithRetry((store) => {
+            store.lfg = store.lfg || [];
+            store.lfg.unshift(newItem);
+          }, `chore(lfg): add ${itemId}`);
+
+          if (syncTg) {
+            $('lfg-modal-status').textContent = '텔레그램 LFG 동기화 큐 등록 중...';
+            await queueLfgOutbox({
+              op_id: `op_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+              op: 'send',
+              item_id: itemId,
+              title: finalTitle,
+              text: bodyText.slice(0, 4096),
+              images: finalImages,
+              pinned,
+              created_at: nowStr,
+            });
+          }
+          closeLfgModal();
+          showToast(syncTg ? 'LFG 저장 완료 (30초 내 텔레그램 채널 전송)' : '웹 LFG 저장 완료');
+        }
+      } catch (err) {
+        $('lfg-form-err').textContent = err.message || '저장에 실패했습니다.';
+        $('lfg-modal-status').textContent = '';
+      } finally {
+        submitBtn.disabled = false;
+        cancelBtn.disabled = false;
+      }
+    }
+
+    async function togglePinLfgItem(item) {
+      const { pat } = getWriteAuth();
+      if (!pat) {
+        openPatModal(() => togglePinLfgItem(item));
+        return;
+      }
+      const nextPin = !Boolean(item.pinned);
+      const nowStr = kstNowStr();
+      const targetId = String(item.id);
+      try {
+        showToast(nextPin ? '고정 설정 중...' : '고정 해제 중...');
+        await savePayloadWithRetry((store) => {
+          store.lfg = store.lfg || [];
+          const idx = store.lfg.findIndex(x => String(x.id) === targetId);
+          if (idx === -1) throw new Error('대상 글을 찾을 수 없습니다.');
+          store.lfg[idx] = Object.assign({}, store.lfg[idx], {
+            pinned: nextPin,
+            edited_at: nowStr,
+          });
+        }, `chore(lfg): ${nextPin ? 'pin' : 'unpin'} ${targetId}`);
+        await queueLfgOutbox({
+          op_id: `op_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          op: nextPin ? 'pin' : 'unpin',
+          item_id: targetId,
+          tg_msg_id: item.tg_msg_id || null,
+          created_at: nowStr,
+        });
+        showToast(nextPin ? '📌 상단 고정 완료' : '고정 해제 완료');
+      } catch (err) {
+        showToast(err.message || '고정 변경 실패', true);
+      }
+    }
+
+    async function deleteLfgItem(item) {
+      const { pat } = getWriteAuth();
+      if (!pat) {
+        openPatModal(() => deleteLfgItem(item));
+        return;
+      }
+      if (!confirm('이 LFG 글을 삭제할까요?\n웹 아카이브와 텔레그램 LFG 채널에서도 삭제됩니다.')) return;
+
+      const nowStr = kstNowStr();
+      const targetId = String(item.id);
+      try {
+        showToast('삭제 중...');
+        await savePayloadWithRetry((store) => {
+          store.lfg = (store.lfg || []).filter(x => String(x.id) !== targetId);
+          const del = Array.isArray(store.deleted_lfg_ids) ? store.deleted_lfg_ids : [];
+          if (!del.includes(targetId)) del.push(targetId);
+          store.deleted_lfg_ids = del.slice(-500);
+        }, `chore(lfg): delete ${targetId}`);
+
+        await queueLfgOutbox({
+          op_id: `op_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          op: 'delete',
+          item_id: targetId,
+          tg_msg_id: item.tg_msg_id || null,
+          created_at: nowStr,
+        });
+
+        exitReadMode();
+        showToast('LFG 글이 삭제되었습니다.');
+      } catch (err) {
+        showToast(err.message || '삭제 실패', true);
       }
     }
 
@@ -2484,14 +3380,80 @@
 
     $('lock-btn').onclick = () => {
       localStorage.removeItem(STORAGE_KEY);
+      SESSION_PW = '';
       clearMediaCache();
       DATA = null;
+      closeLfgModal();
+      closePatModal();
       closeLightbox();
       document.body.classList.remove('readmode');
       $('pw-input').value = '';
       $('app').style.display = 'none';
       $('lock-screen').style.display = 'flex';
     };
+
+    $('new-lfg-btn').onclick = () => openLfgModal({ mode: 'create' });
+    $('settings-btn').onclick = () => openPatModal();
+    $('lfg-modal-close').onclick = () => closeLfgModal();
+    $('lfg-modal-cancel').onclick = () => closeLfgModal();
+    $('lfg-modal').onclick = (e) => { if (e.target === $('lfg-modal')) closeLfgModal(); };
+    $('lfg-form').addEventListener('submit', submitLfgModal);
+    $('lfg-file-input').addEventListener('change', (e) => {
+      if (e.target.files && e.target.files.length) addComposeFiles(e.target.files);
+      e.target.value = '';
+    });
+    const handlePasteImages = (e) => {
+      const items = e.clipboardData && e.clipboardData.items;
+      if (!items) return;
+      const files = [];
+      for (const it of items) {
+        if (it.kind === 'file' && (it.type || '').startsWith('image/')) {
+          const f = it.getAsFile();
+          if (f) files.push(f);
+        }
+      }
+      if (files.length) {
+        e.preventDefault();
+        addComposeFiles(files);
+      }
+    };
+    $('lfg-text').addEventListener('paste', handlePasteImages);
+    $('lfg-comment').addEventListener('paste', handlePasteImages);
+
+    $('pat-modal-close').onclick = () => closePatModal();
+    $('pat-modal-cancel').onclick = () => closePatModal();
+    $('pat-modal').onclick = (e) => { if (e.target === $('pat-modal')) closePatModal(); };
+    $('pat-clear-btn').onclick = () => {
+      localStorage.removeItem(GH_PAT_KEY);
+      $('pat-input').value = '';
+      $('pat-status-msg').textContent = '토큰이 삭제되었습니다.';
+      updatePatDot();
+      showToast('GitHub 쓰기 토큰을 삭제했습니다.');
+    };
+    $('pat-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const pat = $('pat-input').value.trim();
+      if (!pat) {
+        $('pat-err').textContent = 'GitHub PAT를 입력해주세요.';
+        return;
+      }
+      const btn = $('pat-save-btn');
+      btn.disabled = true;
+      btn.textContent = '확인 중...';
+      $('pat-err').textContent = '';
+      try {
+        await testAndSavePat(pat);
+        const cb = PENDING_AFTER_PAT;
+        closePatModal();
+        showToast('GitHub 쓰기 토큰이 확인·저장되었습니다.');
+        if (cb) cb();
+      } catch (err) {
+        $('pat-err').textContent = err.message || '토큰 검증에 실패했습니다.';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '연결 확인 및 저장';
+      }
+    });
 
     $('lb-close').onclick = () => closeLightbox();
     $('lb-prev').onclick = () => stepLightbox(-1);
@@ -2507,6 +3469,18 @@
     }, { passive: true });
 
     document.addEventListener('keydown', (e) => {
+      if ($('pat-modal').classList.contains('open')) {
+        if (e.key === 'Escape') closePatModal();
+        return;
+      }
+      if ($('lfg-modal').classList.contains('open')) {
+        if (e.key === 'Escape') { closeLfgModal(); return; }
+        if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+          e.preventDefault();
+          submitLfgModal();
+        }
+        return;
+      }
       if ($('lightbox').classList.contains('open')) {
         if (e.key === 'Escape') closeLightbox();
         else if (e.key === 'ArrowLeft') stepLightbox(-1);
