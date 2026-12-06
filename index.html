@@ -538,6 +538,81 @@
     .chart-note-title { font-size: 0.92em; font-weight: 700; color: var(--fg); margin-bottom: 4px; }
     .chart-note-body { font-size: 0.92em; line-height: 1.75; color: var(--mut); }
 
+    /* Encrypted Image Gallery & Lightbox */
+    .stream-img {
+      font-size: 11px; font-weight: 700; color: var(--acc);
+      background: var(--acc-soft); padding: 1px 6px; border-radius: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+    .img-gallery {
+      display: grid; gap: 8px; margin: 0 0 22px;
+    }
+    .img-gallery.cols-1 { grid-template-columns: 1fr; }
+    .img-gallery.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .img-gallery.cols-multi { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .img-tile {
+      position: relative; overflow: hidden;
+      background: var(--panel); border: 1px solid var(--line); border-radius: 2px;
+      cursor: zoom-in; min-height: 140px;
+      display: flex; align-items: center; justify-content: center;
+      transition: border-color .15s;
+    }
+    .img-gallery.cols-1 .img-tile { max-height: 620px; }
+    .img-gallery.cols-2 .img-tile,
+    .img-gallery.cols-multi .img-tile { aspect-ratio: 4 / 3; }
+    .img-tile:hover { border-color: var(--acc); }
+    .img-tile img {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+    }
+    .img-gallery.cols-1 .img-tile img {
+      object-fit: contain; max-height: 620px; width: 100%; height: auto;
+    }
+    .img-loading { font-size: 12px; color: var(--mut); padding: 24px; }
+    .img-badge {
+      position: absolute; right: 7px; bottom: 7px;
+      font-size: 11px; font-weight: 700; color: #fff;
+      background: rgba(0, 0, 0, 0.68); padding: 2px 7px; border-radius: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    #lightbox {
+      position: fixed; inset: 0; z-index: 400;
+      display: none; align-items: center; justify-content: center;
+      background: rgba(15, 13, 11, 0.92);
+      padding: 24px;
+    }
+    #lightbox.open { display: flex; }
+    .lb-img {
+      max-width: 92vw; max-height: 86vh; object-fit: contain;
+      border-radius: 2px; border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    .lb-close {
+      position: fixed; top: 18px; right: 22px;
+      width: 40px; height: 40px; border-radius: 2px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(30, 27, 24, 0.8); color: #fff;
+      font-size: 22px; line-height: 1; cursor: pointer;
+    }
+    .lb-nav {
+      position: fixed; top: 50%; transform: translateY(-50%);
+      width: 44px; height: 56px; border-radius: 2px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(30, 27, 24, 0.78); color: #fff;
+      font-size: 26px; cursor: pointer;
+      display: none; align-items: center; justify-content: center;
+    }
+    .lb-nav.show { display: flex; }
+    .lb-prev { left: 18px; }
+    .lb-next { right: 18px; }
+    .lb-close:hover, .lb-nav:hover { border-color: var(--acc); color: var(--acc); }
+    .lb-counter {
+      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+      font-size: 13px; font-weight: 700; color: #e7e1d7;
+      background: rgba(30, 27, 24, 0.85); padding: 4px 12px; border-radius: 2px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      font-variant-numeric: tabular-nums;
+    }
+
     /* Original Text Accordion for Channels */
     details.orig-box {
       margin-top: 22px;
@@ -578,6 +653,7 @@
       #list-view { padding: 18px 16px 48px; }
       #read-view { padding: 20px 16px 64px; }
       .ed-grid { grid-template-columns: 1fr; }
+      .img-gallery.cols-multi { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .prev-next { grid-template-columns: 1fr; }
       .pn-card.next { text-align: left; }
       .updated-at { display: none; }
@@ -638,6 +714,15 @@
     <main id="read-view"></main>
   </div>
 
+  <!-- Image Lightbox -->
+  <div id="lightbox" aria-hidden="true">
+    <button class="lb-close" id="lb-close" title="닫기 (Esc)">×</button>
+    <button class="lb-nav lb-prev" id="lb-prev" title="이전 이미지">‹</button>
+    <img class="lb-img" id="lb-img" alt="첨부 이미지" />
+    <button class="lb-nav lb-next" id="lb-next" title="다음 이미지">›</button>
+    <div class="lb-counter" id="lb-counter"></div>
+  </div>
+
   <script>
     const STORAGE_KEY = 'mih_pw_v1';
     const READ_STATE_KEY = 'mih_read_state_v1';
@@ -654,6 +739,10 @@
 
     let ENC_PAYLOAD = null;
     let DATA = null;
+    let MEDIA_KEY = null;
+    const IMG_URL_CACHE = new Map();
+    let LB_IMAGES = [];
+    let LB_INDEX = 0;
     let ACTIVE_TAB = 'morning';
     let ACTIVE_FILTER = 'ALL';
     let SELECTED_ID = null;
@@ -801,6 +890,81 @@
         return JSON.parse(new TextDecoder().decode(decompressed));
       }
       return JSON.parse(new TextDecoder().decode(plainBuf));
+    }
+
+    async function deriveMediaKey(password) {
+      const salt = new TextEncoder().encode('mih-media-key-v1');
+      const baseKey = await crypto.subtle.importKey(
+        'raw',
+        new TextEncoder().encode(password),
+        'PBKDF2',
+        false,
+        ['deriveKey']
+      );
+      return crypto.subtle.deriveKey(
+        { name: 'PBKDF2', salt, iterations: 120000, hash: 'SHA-256' },
+        baseKey,
+        { name: 'AES-GCM', length: 256 },
+        false,
+        ['decrypt']
+      );
+    }
+
+    async function loadEncryptedImage(relPath) {
+      if (IMG_URL_CACHE.has(relPath)) return IMG_URL_CACHE.get(relPath);
+      if (!MEDIA_KEY) throw new Error('Media key unavailable');
+      const res = await fetch(`./${relPath}`);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const buf = await res.arrayBuffer();
+      const iv = new Uint8Array(buf, 0, 12);
+      const ct = new Uint8Array(buf, 12);
+      const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, MEDIA_KEY, ct);
+      const mime = relPath.endsWith('.webp.enc') ? 'image/webp' : 'image/jpeg';
+      const url = URL.createObjectURL(new Blob([plain], { type: mime }));
+      IMG_URL_CACHE.set(relPath, url);
+      return url;
+    }
+
+    function clearMediaCache() {
+      for (const u of IMG_URL_CACHE.values()) {
+        try { URL.revokeObjectURL(u); } catch (e) {}
+      }
+      IMG_URL_CACHE.clear();
+      MEDIA_KEY = null;
+    }
+
+    async function openLightbox(relPaths, startIndex = 0) {
+      if (!relPaths || !relPaths.length) return;
+      LB_IMAGES = relPaths;
+      LB_INDEX = startIndex;
+      $('lightbox').classList.add('open');
+      await updateLightbox();
+    }
+
+    async function updateLightbox() {
+      const total = LB_IMAGES.length;
+      if (!total) return;
+      const rel = LB_IMAGES[LB_INDEX];
+      $('lb-counter').textContent = total > 1 ? `${LB_INDEX + 1} / ${total}` : '';
+      $('lb-counter').style.display = total > 1 ? 'block' : 'none';
+      $('lb-prev').classList.toggle('show', total > 1);
+      $('lb-next').classList.toggle('show', total > 1);
+      $('lb-img').removeAttribute('src');
+      try {
+        const url = await loadEncryptedImage(rel);
+        $('lb-img').src = url;
+      } catch (e) {}
+    }
+
+    function closeLightbox() {
+      $('lightbox').classList.remove('open');
+      LB_IMAGES = [];
+    }
+
+    function stepLightbox(delta) {
+      if (LB_IMAGES.length <= 1) return;
+      LB_INDEX = (LB_INDEX + delta + LB_IMAGES.length) % LB_IMAGES.length;
+      updateLightbox();
     }
 
     async function fetchEncrypted() {
@@ -1206,6 +1370,7 @@
                 <div class="stream-meta-left">
                   <span class="stream-ch">@${escapeHtml(item.channel || 'channel')}</span>
                   ${item.translated ? '<span class="stream-tr">번역</span>' : ''}
+                  ${item.images && item.images.length ? `<span class="stream-img">📷 ${item.images.length}</span>` : ''}
                   ${isNew ? '<span class="new-badge show">NEW</span>' : ''}
                 </div>
                 <span class="tabular">${escapeHtml((item.date || '').slice(0, 16))}</span>
@@ -1286,8 +1451,25 @@
       let bodyHtml = '';
 
       if (ACTIVE_TAB === 'channels') {
+        const imgs = Array.isArray(item.images) ? item.images : [];
+        let galleryHtml = '';
+        if (imgs.length) {
+          const cls = imgs.length === 1 ? 'cols-1' : (imgs.length === 2 ? 'cols-2' : 'cols-multi');
+          galleryHtml = `
+            <div class="img-gallery ${cls}">
+              ${imgs.map((rel, idx) => `
+                <div class="img-tile" data-img-idx="${idx}" data-enc-src="${escapeHtml(rel)}">
+                  <span class="img-loading">이미지 복호화 중...</span>
+                  ${imgs.length > 1 ? `<span class="img-badge">${idx + 1}/${imgs.length}</span>` : ''}
+                </div>
+              `).join('')}
+            </div>
+          `;
+        }
+
         if (item.translated) {
           bodyHtml = `
+            ${galleryHtml}
             <div class="ed-section first-sec">
               <h2 class="sec-h2"><span class="sec-num">KR</span><span>한국어 번역</span></h2>
               ${renderMarkdown(item.translated)}
@@ -1300,7 +1482,10 @@
             ` : ''}
           `;
         } else {
-          bodyHtml = `<div class="ed-section first-sec">${renderMarkdown(item.text || '')}</div>`;
+          bodyHtml = `
+            ${galleryHtml}
+            ${(item.text || '').trim() ? `<div class="ed-section first-sec">${renderMarkdown(item.text)}</div>` : ''}
+          `;
         }
       } else {
         const parsed = parseStructuredReport(item.markdown || item.summary5 || '');
@@ -1400,6 +1585,24 @@
       view.querySelectorAll('[data-nav-id]').forEach(btn => {
         btn.onclick = () => openArticle(btn.dataset.navId);
       });
+
+      if (ACTIVE_TAB === 'channels' && Array.isArray(item.images) && item.images.length) {
+        const imgs = item.images;
+        view.querySelectorAll('.img-tile[data-enc-src]').forEach(tile => {
+          const rel = tile.dataset.encSrc;
+          const idx = Number(tile.dataset.imgIdx || 0);
+          tile.onclick = () => openLightbox(imgs, idx);
+          loadEncryptedImage(rel)
+            .then((objUrl) => {
+              const badge = tile.querySelector('.img-badge');
+              tile.innerHTML = `<img src="${objUrl}" alt="첨부 이미지 ${idx + 1}" loading="lazy" />`;
+              if (badge) tile.appendChild(badge);
+            })
+            .catch(() => {
+              tile.innerHTML = `<span class="img-loading">이미지를 불러올 수 없습니다.</span>`;
+            });
+        });
+      }
     }
 
     function renderAll() {
@@ -1417,6 +1620,7 @@
       try {
         if (!ENC_PAYLOAD) await fetchEncrypted();
         DATA = await decryptPayload(ENC_PAYLOAD, password);
+        MEDIA_KEY = await deriveMediaKey(password);
         if (remember) localStorage.setItem(STORAGE_KEY, password);
         else localStorage.removeItem(STORAGE_KEY);
         $('lock-screen').style.display = 'none';
@@ -1498,12 +1702,19 @@
 
     $('lock-btn').onclick = () => {
       localStorage.removeItem(STORAGE_KEY);
+      clearMediaCache();
       DATA = null;
+      closeLightbox();
       document.body.classList.remove('readmode');
       $('pw-input').value = '';
       $('app').style.display = 'none';
       $('lock-screen').style.display = 'flex';
     };
+
+    $('lb-close').onclick = () => closeLightbox();
+    $('lb-prev').onclick = () => stepLightbox(-1);
+    $('lb-next').onclick = () => stepLightbox(1);
+    $('lightbox').onclick = (e) => { if (e.target === $('lightbox')) closeLightbox(); };
 
     window.addEventListener('scroll', () => {
       if (!document.body.classList.contains('readmode')) return;
@@ -1514,6 +1725,12 @@
     }, { passive: true });
 
     document.addEventListener('keydown', (e) => {
+      if ($('lightbox').classList.contains('open')) {
+        if (e.key === 'Escape') closeLightbox();
+        else if (e.key === 'ArrowLeft') stepLightbox(-1);
+        else if (e.key === 'ArrowRight') stepLightbox(1);
+        return;
+      }
       if (e.key === 'Escape' && document.body.classList.contains('readmode')) {
         exitReadMode();
       }
