@@ -105,6 +105,12 @@
       cursor: pointer; white-space: nowrap; transition: background .15s;
     }
     .icon-btn:hover { background: var(--bg-card-hover); }
+    .icon-btn.active {
+      background: rgba(244, 63, 94, 0.16);
+      border-color: rgba(244, 63, 94, 0.55);
+      color: #fda4af;
+      font-weight: 600;
+    }
 
     /* Tabs */
     .tabs {
@@ -123,10 +129,13 @@
       background: var(--accent-soft); color: var(--accent);
       border-color: rgba(56, 189, 248, 0.35);
     }
-    .tab .cnt {
-      font-size: 11.5px; background: rgba(148, 163, 184, 0.16);
-      padding: 1px 7px; border-radius: 999px; color: inherit;
+    .tab .new-badge {
+      display: none;
+      font-size: 11px; font-weight: 700;
+      background: #e11d48; color: #fff;
+      padding: 1px 7px; border-radius: 999px;
     }
+    .tab .new-badge.show { display: inline-block; }
 
     /* Filter chips */
     .filters {
@@ -141,6 +150,12 @@
       cursor: pointer; white-space: nowrap;
     }
     .chip.active { background: var(--accent); color: #0b0f19; border-color: var(--accent); font-weight: 600; }
+    .chip-new {
+      display: inline-block; margin-left: 4px;
+      font-size: 10.5px; font-weight: 700;
+      background: #e11d48; color: #fff;
+      padding: 0 5px; border-radius: 999px;
+    }
 
     /* Split Workspace */
     .workspace {
@@ -161,6 +176,15 @@
       border-color: var(--accent);
       box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35);
       background: #17253e;
+    }
+    .card.is-new {
+      border-left: 3px solid #f43f5e;
+    }
+    .card-badges { display: flex; align-items: center; gap: 6px; min-width: 0; }
+    .card-new {
+      font-size: 10.5px; font-weight: 800; color: #fff;
+      background: #e11d48; padding: 1px 6px; border-radius: 5px;
+      letter-spacing: 0.03em; flex-shrink: 0;
     }
     .card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 5px; }
     .card-tag {
@@ -253,16 +277,18 @@
       </div>
       <div class="header-actions">
         <input type="search" id="search-input" class="search-box" placeholder="종목·키워드·채널 검색 (예: SOXL, 비트코인)" />
+        <button class="icon-btn" id="new-only-btn" title="안 읽은 NEW 알림만 보기">🔔 NEW만 보기</button>
+        <button class="icon-btn" id="mark-all-read-btn" title="현재 탭의 NEW 알림을 모두 읽음 처리">✓ 모두 읽음</button>
         <button class="icon-btn" id="refresh-btn" title="최신 데이터 새로고침">↻ 새로고침</button>
         <button class="icon-btn" id="lock-btn" title="잠금">🔒 잠금</button>
       </div>
     </header>
 
     <nav class="tabs" id="tabs">
-      <button class="tab active" data-tab="morning">📊 모닝 브리핑 <span class="cnt" id="cnt-morning">0</span></button>
-      <button class="tab" data-tab="sentiment">💬 채팅방 여론 <span class="cnt" id="cnt-sentiment">0</span></button>
-      <button class="tab" data-tab="youtube">📺 유튜브 요약 <span class="cnt" id="cnt-youtube">0</span></button>
-      <button class="tab" data-tab="channels">📢 채널 피드 <span class="cnt" id="cnt-channels">0</span></button>
+      <button class="tab active" data-tab="morning">📊 모닝 브리핑 <span class="new-badge" id="new-morning"></span></button>
+      <button class="tab" data-tab="sentiment">💬 채팅방 여론 <span class="new-badge" id="new-sentiment"></span></button>
+      <button class="tab" data-tab="youtube">📺 유튜브 요약 <span class="new-badge" id="new-youtube"></span></button>
+      <button class="tab" data-tab="channels">📢 채널 피드 <span class="new-badge" id="new-channels"></span></button>
     </nav>
 
     <div class="filters" id="filters"></div>
@@ -280,15 +306,104 @@
 
   <script>
     const STORAGE_KEY = 'mih_pw_v1';
+    const READ_STATE_KEY = 'mih_read_state_v1';
+    const TABS = ['morning', 'sentiment', 'youtube', 'channels'];
     const PAGE_SIZE = 100;
     let ENC_PAYLOAD = null;
     let DATA = null;
     let ACTIVE_TAB = 'morning';
     let ACTIVE_FILTER = 'ALL';
     let SELECTED_ID = null;
+    let NEW_ONLY = false;
     let RENDER_LIMIT = PAGE_SIZE;
 
     const $ = (id) => document.getElementById(id);
+
+    function kstTodayStart() {
+      const nowKst = new Date(Date.now() + 9 * 3600 * 1000);
+      const y = nowKst.getUTCFullYear();
+      const m = String(nowKst.getUTCMonth() + 1).padStart(2, '0');
+      const d = String(nowKst.getUTCDate()).padStart(2, '0');
+      return `${y}-${m}-${d} 00:00:00`;
+    }
+
+    function kstNowStr() {
+      const nowKst = new Date(Date.now() + 9 * 3600 * 1000);
+      return nowKst.toISOString().replace('T', ' ').slice(0, 19);
+    }
+
+    function loadReadState() {
+      const defCut = kstTodayStart();
+      const empty = {
+        cutoff: { morning: defCut, sentiment: defCut, youtube: defCut, channels: defCut },
+        readIds: { morning: [], sentiment: [], youtube: [], channels: [] },
+      };
+      try {
+        const raw = localStorage.getItem(READ_STATE_KEY);
+        if (!raw) {
+          localStorage.setItem(READ_STATE_KEY, JSON.stringify(empty));
+          return empty;
+        }
+        const parsed = JSON.parse(raw);
+        for (const t of TABS) {
+          parsed.cutoff = parsed.cutoff || {};
+          parsed.readIds = parsed.readIds || {};
+          if (!parsed.cutoff[t]) parsed.cutoff[t] = defCut;
+          if (!Array.isArray(parsed.readIds[t])) parsed.readIds[t] = [];
+        }
+        return parsed;
+      } catch (e) {
+        return empty;
+      }
+    }
+
+    let READ_STATE = loadReadState();
+
+    function saveReadState() {
+      localStorage.setItem(READ_STATE_KEY, JSON.stringify(READ_STATE));
+    }
+
+    function itemKey(item) {
+      return String(item.sort_key || item.date || '');
+    }
+
+    function isItemNew(tab, item) {
+      if (!item || !item.id) return false;
+      const cut = READ_STATE.cutoff[tab] || '';
+      if (itemKey(item) <= cut) return false;
+      return !READ_STATE.readIds[tab].includes(item.id);
+    }
+
+    function markRead(tab, id) {
+      if (!id) return false;
+      const arr = READ_STATE.readIds[tab];
+      if (arr.includes(id)) return false;
+      arr.push(id);
+      if (arr.length > 1000) READ_STATE.readIds[tab] = arr.slice(-1000);
+      saveReadState();
+      return true;
+    }
+
+    function markAllRead(tab) {
+      const list = (DATA && DATA[tab]) || [];
+      let maxKey = kstNowStr();
+      for (const item of list) {
+        const k = itemKey(item);
+        if (k > maxKey) maxKey = k;
+      }
+      READ_STATE.cutoff[tab] = maxKey;
+      READ_STATE.readIds[tab] = [];
+      saveReadState();
+    }
+
+    function countNew(tab) {
+      const list = (DATA && DATA[tab]) || [];
+      let cnt = 0;
+      for (const item of list) {
+        if (isItemNew(tab, item)) cnt++;
+      }
+      return cnt;
+    }
 
     function b64ToBytes(b64) {
       const bin = atob(b64);
@@ -329,9 +444,8 @@
       const res = await fetch(`./data/payload.enc.json?t=${Date.now()}`, { cache: 'no-store' });
       if (!res.ok) throw new Error(`데이터 로드 실패 (HTTP ${res.status})`);
       ENC_PAYLOAD = await res.json();
-      const c = ENC_PAYLOAD.counts || {};
       const dt = (ENC_PAYLOAD.updated_at || '').replace('T', ' ').slice(0, 16);
-      $('lock-meta').textContent = `최근 갱신: ${dt || '-'} · 브리핑 ${c.morning || 0} · 여론 ${c.sentiment || 0} · 유튜브 ${c.youtube || 0}`;
+      $('lock-meta').textContent = `최근 갱신: ${dt || '-'}`;
       return ENC_PAYLOAD;
     }
 
@@ -378,6 +492,7 @@
       const list = (DATA && DATA[ACTIVE_TAB]) || [];
       const q = $('search-input').value.trim().toLowerCase();
       return list.filter((item) => {
+        if (NEW_ONLY && !isItemNew(ACTIVE_TAB, item)) return false;
         if (ACTIVE_FILTER !== 'ALL') {
           const groupKey = ACTIVE_TAB === 'youtube' ? item.channel
             : ACTIVE_TAB === 'channels' ? item.channel
@@ -392,17 +507,40 @@
       });
     }
 
+    function updateTabBadges() {
+      for (const k of TABS) {
+        const badge = $(`new-${k}`);
+        if (!badge) continue;
+        const n = countNew(k);
+        if (n > 0) {
+          badge.textContent = `NEW ${n}`;
+          badge.classList.add('show');
+        } else {
+          badge.textContent = '';
+          badge.classList.remove('show');
+        }
+      }
+      const btn = $('new-only-btn');
+      if (btn) btn.classList.toggle('active', NEW_ONLY);
+    }
+
     function renderFilters() {
       const box = $('filters');
       const list = (DATA && DATA[ACTIVE_TAB]) || [];
-      const counts = new Map();
+      const seenKeys = new Set();
+      const newCounts = new Map();
       for (const x of list) {
         let key = '';
         if (ACTIVE_TAB === 'youtube' || ACTIVE_TAB === 'channels') key = x.channel;
         else if (ACTIVE_TAB === 'sentiment') key = x.session;
-        if (key) counts.set(key, (counts.get(key) || 0) + 1);
+        if (key) {
+          seenKeys.add(key);
+          if (isItemNew(ACTIVE_TAB, x)) {
+            newCounts.set(key, (newCounts.get(key) || 0) + 1);
+          }
+        }
       }
-      const values = [...counts.entries()].sort((a, b) => b[1] - a[1]).map(([k]) => k);
+      const values = [...seenKeys].sort((a, b) => (newCounts.get(b) || 0) - (newCounts.get(a) || 0));
       if (values.length <= 1) {
         box.classList.remove('show');
         box.innerHTML = '';
@@ -410,12 +548,13 @@
         return;
       }
       box.classList.add('show');
+      const totalNew = countNew(ACTIVE_TAB);
       const chips = ['ALL', ...values];
       box.innerHTML = chips.map(v => {
-        const label = v === 'ALL'
-          ? `전체 (${list.length})`
-          : `${ACTIVE_TAB === 'channels' ? '@' + v : v} (${counts.get(v)})`;
-        return `<button class="chip ${ACTIVE_FILTER === v ? 'active' : ''}" data-filter="${escapeHtml(v)}">${escapeHtml(label)}</button>`;
+        const name = v === 'ALL' ? '전체' : (ACTIVE_TAB === 'channels' ? '@' + v : v);
+        const nCnt = v === 'ALL' ? totalNew : (newCounts.get(v) || 0);
+        const badge = nCnt > 0 ? `<span class="chip-new">NEW ${nCnt}</span>` : '';
+        return `<button class="chip ${ACTIVE_FILTER === v ? 'active' : ''}" data-filter="${escapeHtml(v)}">${escapeHtml(name)}${badge}</button>`;
       }).join('');
       box.querySelectorAll('.chip').forEach(btn => {
         btn.onclick = () => {
@@ -431,7 +570,7 @@
       const items = getFilteredItems();
       const pane = $('list-pane');
       if (!items.length) {
-        pane.innerHTML = `<div class="detail-empty" style="padding:40px 10px;"><div>표시할 항목이 없습니다.</div></div>`;
+        pane.innerHTML = `<div class="detail-empty" style="padding:40px 10px;"><div>${NEW_ONLY ? '확인하지 않은 NEW 알림이 없습니다.' : '표시할 항목이 없습니다.'}</div></div>`;
         return;
       }
       const visible = items.slice(0, RENDER_LIMIT);
@@ -442,10 +581,14 @@
           : `@${item.channel || 'channel'}`;
         const title = item.title || (item.translated || item.text || '').split('\n')[0].slice(0, 70);
         const snippet = item.summary5 || item.translated || item.text || item.markdown || '';
+        const isNew = isItemNew(ACTIVE_TAB, item);
         return `
-          <div class="card ${SELECTED_ID === item.id ? 'active' : ''}" data-id="${escapeHtml(item.id)}">
+          <div class="card ${SELECTED_ID === item.id ? 'active' : ''} ${isNew ? 'is-new' : ''}" data-id="${escapeHtml(item.id)}">
             <div class="card-top">
-              <span class="card-tag">${escapeHtml(tag)}</span>
+              <div class="card-badges">
+                ${isNew ? '<span class="card-new">NEW</span>' : ''}
+                <span class="card-tag">${escapeHtml(tag)}</span>
+              </div>
               <span class="card-date">${escapeHtml((item.date || '').slice(0, 16))}</span>
             </div>
             <div class="card-title">${escapeHtml(title)}</div>
@@ -455,13 +598,18 @@
       }).join('');
 
       if (items.length > visible.length) {
-        cardsHtml += `<button class="icon-btn" id="load-more-btn" style="width:100%;margin-top:6px;padding:11px;">더 보기 (${visible.length} / ${items.length}건)</button>`;
+        cardsHtml += `<button class="icon-btn" id="load-more-btn" style="width:100%;margin-top:6px;padding:11px;">이전 글 더 보기</button>`;
       }
       pane.innerHTML = cardsHtml;
 
       pane.querySelectorAll('.card').forEach(el => {
         el.onclick = () => {
           SELECTED_ID = el.dataset.id;
+          const changed = markRead(ACTIVE_TAB, SELECTED_ID);
+          if (changed) {
+            updateTabBadges();
+            renderFilters();
+          }
           renderList();
           renderDetail(items.find(x => x.id === SELECTED_ID));
           $('workspace').classList.add('mobile-detail');
@@ -540,11 +688,9 @@
     }
 
     function renderAll() {
-      ['morning', 'sentiment', 'youtube', 'channels'].forEach(k => {
-        $(`cnt-${k}`).textContent = (DATA[k] || []).length;
-      });
       const dt = (DATA.updated_at || '').replace('T', ' ').slice(0, 16);
       $('updated-badge').textContent = `갱신 ${dt}`;
+      updateTabBadges();
       renderFilters();
       renderList();
     }
@@ -591,6 +737,21 @@
 
     $('search-input').addEventListener('input', () => { RENDER_LIMIT = PAGE_SIZE; renderList(); });
 
+    $('new-only-btn').onclick = () => {
+      NEW_ONLY = !NEW_ONLY;
+      RENDER_LIMIT = PAGE_SIZE;
+      SELECTED_ID = null;
+      updateTabBadges();
+      renderList();
+    };
+
+    $('mark-all-read-btn').onclick = () => {
+      markAllRead(ACTIVE_TAB);
+      RENDER_LIMIT = PAGE_SIZE;
+      SELECTED_ID = null;
+      renderAll();
+    };
+
     $('refresh-btn').onclick = async () => {
       const pw = localStorage.getItem(STORAGE_KEY) || $('pw-input').value;
       if (!pw) return;
@@ -613,6 +774,21 @@
       $('app').style.display = 'none';
       $('lock-screen').style.display = 'flex';
     };
+
+    // Background 5-min auto check for new alerts
+    setInterval(async () => {
+      if (!DATA) return;
+      const pw = localStorage.getItem(STORAGE_KEY) || $('pw-input').value;
+      if (!pw) return;
+      const prevUpdated = DATA.updated_at;
+      try {
+        await fetchEncrypted();
+        if (ENC_PAYLOAD && ENC_PAYLOAD.updated_at !== prevUpdated) {
+          DATA = await decryptPayload(ENC_PAYLOAD, pw);
+          renderAll();
+        }
+      } catch (e) {}
+    }, 300000);
 
     // Init
     (async () => {
