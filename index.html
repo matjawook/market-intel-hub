@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Market Intel Hub</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+  <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --bg-elev: #111827;
+      --bg-card: #161f32;
+      --bg-card-hover: #1c2740;
+      --border: #24304a;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --green: #34d399;
+      --amber: #fbbf24;
+      --rose: #fb7185;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      height: 100%;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Lock Screen */
+    #lock-screen {
+      position: fixed; inset: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: center;
+      background: radial-gradient(circle at 20% 20%, #172554 0%, #0b0f19 55%);
+      padding: 20px;
+    }
+    .lock-card {
+      width: 100%; max-width: 400px;
+      background: rgba(22, 31, 50, 0.88);
+      backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 36px 28px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      text-align: center;
+    }
+    .lock-icon {
+      width: 56px; height: 56px; margin: 0 auto 16px;
+      border-radius: 16px; background: var(--accent-soft);
+      display: grid; place-items: center; font-size: 26px;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+    .lock-card h1 { font-size: 21px; font-weight: 700; margin-bottom: 6px; }
+    .lock-card p { font-size: 13.5px; color: var(--text-muted); margin-bottom: 24px; }
+    .lock-input {
+      width: 100%; padding: 13px 15px; border-radius: 12px;
+      border: 1px solid var(--border); background: var(--bg);
+      color: var(--text); font-size: 15px; outline: none;
+      margin-bottom: 12px; transition: border-color .15s;
+    }
+    .lock-input:focus { border-color: var(--accent); }
+    .lock-remember {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 13px; color: var(--text-muted); margin-bottom: 18px;
+      justify-content: flex-start; cursor: pointer;
+    }
+    .lock-btn {
+      width: 100%; padding: 13px; border: none; border-radius: 12px;
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      color: #fff; font-size: 15px; font-weight: 600; cursor: pointer;
+      transition: transform .1s, opacity .15s;
+    }
+    .lock-btn:hover { opacity: 0.94; }
+    .lock-btn:active { transform: scale(0.99); }
+    .lock-err { color: var(--rose); font-size: 13px; margin-top: 12px; min-height: 18px; }
+    .lock-meta { margin-top: 18px; font-size: 12px; color: #64748b; }
+
+    /* Main App Layout */
+    #app { display: none; height: 100vh; flex-direction: column; }
+    header {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 12px 20px; border-bottom: 1px solid var(--border);
+      background: var(--bg-elev); flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; }
+    .brand-badge {
+      font-size: 11px; font-weight: 600; color: var(--accent);
+      background: var(--accent-soft); padding: 2px 8px; border-radius: 999px;
+    }
+    .header-actions { display: flex; align-items: center; gap: 8px; flex: 1; justify-content: flex-end; min-width: 240px; }
+    .search-box {
+      flex: 1; max-width: 320px; padding: 8px 13px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--bg);
+      color: var(--text); font-size: 13.5px; outline: none;
+    }
+    .search-box:focus { border-color: var(--accent); }
+    .icon-btn {
+      padding: 8px 12px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--bg-card); color: var(--text); font-size: 13px;
+      cursor: pointer; white-space: nowrap; transition: background .15s;
+    }
+    .icon-btn:hover { background: var(--bg-card-hover); }
+
+    /* Tabs */
+    .tabs {
+      display: flex; gap: 6px; padding: 10px 20px;
+      border-bottom: 1px solid var(--border); background: var(--bg-elev);
+      overflow-x: auto;
+    }
+    .tab {
+      padding: 8px 15px; border-radius: 10px; border: 1px solid transparent;
+      background: transparent; color: var(--text-muted); font-size: 13.5px;
+      font-weight: 600; cursor: pointer; white-space: nowrap;
+      display: flex; align-items: center; gap: 6px; transition: all .15s;
+    }
+    .tab:hover { background: var(--bg-card); color: var(--text); }
+    .tab.active {
+      background: var(--accent-soft); color: var(--accent);
+      border-color: rgba(56, 189, 248, 0.35);
+    }
+    .tab .cnt {
+      font-size: 11.5px; background: rgba(148, 163, 184, 0.16);
+      padding: 1px 7px; border-radius: 999px; color: inherit;
+    }
+
+    /* Filter chips */
+    .filters {
+      display: none; gap: 6px; padding: 8px 20px;
+      border-bottom: 1px solid var(--border); background: var(--bg);
+      overflow-x: auto;
+    }
+    .filters.show { display: flex; }
+    .chip {
+      padding: 5px 12px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--bg-card); color: var(--text-muted); font-size: 12.5px;
+      cursor: pointer; white-space: nowrap;
+    }
+    .chip.active { background: var(--accent); color: #0b0f19; border-color: var(--accent); font-weight: 600; }
+
+    /* Split Workspace */
+    .workspace {
+      flex: 1; display: grid; grid-template-columns: 380px 1fr;
+      overflow: hidden; min-height: 0;
+    }
+    .list-pane {
+      border-right: 1px solid var(--border); overflow-y: auto;
+      padding: 12px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 14px 15px; cursor: pointer;
+      transition: all .14s;
+    }
+    .card:hover { background: var(--bg-card-hover); border-color: #334155; }
+    .card.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35);
+      background: #17253e;
+    }
+    .card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 5px; }
+    .card-tag {
+      font-size: 11.5px; font-weight: 600; color: var(--accent);
+      background: var(--accent-soft); padding: 2px 8px; border-radius: 6px;
+      max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .card-date { font-size: 11.5px; color: var(--text-muted); white-space: nowrap; }
+    .card-title { font-size: 14.5px; font-weight: 700; color: var(--text); margin-bottom: 5px; line-height: 1.4; }
+    .card-snippet {
+      font-size: 12.5px; color: var(--text-muted);
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+
+    /* Detail Pane */
+    .detail-pane { overflow-y: auto; padding: 28px 34px; background: var(--bg); }
+    .detail-empty {
+      height: 100%; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; color: var(--text-muted); gap: 8px;
+    }
+    .detail-back {
+      display: none; margin-bottom: 14px; padding: 7px 12px; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--bg-card); color: var(--text);
+      font-size: 13px; cursor: pointer;
+    }
+    .detail-header { border-bottom: 1px solid var(--border); padding-bottom: 18px; margin-bottom: 22px; }
+    .detail-meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; font-size: 12.5px; color: var(--text-muted); }
+    .detail-title { font-size: 22px; font-weight: 800; line-height: 1.35; margin-bottom: 10px; }
+    .detail-link {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 13px; color: var(--accent); text-decoration: none;
+      background: var(--accent-soft); padding: 6px 12px; border-radius: 8px;
+    }
+    .detail-link:hover { text-decoration: underline; }
+    .summary-box {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.09), rgba(37, 99, 235, 0.08));
+      border: 1px solid rgba(56, 189, 248, 0.3); border-radius: var(--radius);
+      padding: 16px 18px; margin-bottom: 24px;
+    }
+    .summary-box h4 { font-size: 13px; color: var(--accent); margin-bottom: 8px; letter-spacing: 0.02em; }
+    .summary-box ul { padding-left: 18px; font-size: 14px; color: var(--text); }
+    .summary-box li { margin-bottom: 5px; }
+
+    /* Rendered Markdown */
+    .md-body { font-size: 14.5px; color: #e2e8f0; max-width: 860px; }
+    .md-body h1, .md-body h2 { font-size: 18px; font-weight: 700; color: #7dd3fc; margin: 24px 0 10px; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
+    .md-body h3 { font-size: 15.5px; font-weight: 700; color: var(--green); margin: 18px 0 8px; }
+    .md-body h4 { font-size: 14.5px; font-weight: 700; color: var(--amber); margin: 14px 0 6px; }
+    .md-body p { margin-bottom: 10px; white-space: pre-wrap; }
+    .md-body ul, .md-body ol { padding-left: 22px; margin-bottom: 12px; }
+    .md-body li { margin-bottom: 5px; }
+    .md-body hr { border: none; border-top: 1px solid var(--border); margin: 18px 0; }
+    .md-body code { background: var(--bg-card); padding: 2px 6px; border-radius: 5px; font-size: 13px; color: #f8fafc; }
+    .md-body strong { color: #ffffff; }
+    .md-body blockquote { border-left: 3px solid var(--accent); padding: 8px 14px; background: var(--bg-card); border-radius: 0 8px 8px 0; margin: 10px 0; color: var(--text-muted); }
+
+    @media (max-width: 860px) {
+      .workspace { grid-template-columns: 1fr; }
+      .detail-pane { display: none; padding: 18px; }
+      .workspace.mobile-detail .list-pane { display: none; }
+      .workspace.mobile-detail .detail-pane { display: block; }
+      .detail-back { display: inline-flex; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Lock Screen -->
+  <div id="lock-screen">
+    <form class="lock-card" id="lock-form">
+      <div class="lock-icon">🔐</div>
+      <h1>Market Intel Hub</h1>
+      <p>암호화된 개인 마켓 리포트 대시보드입니다.<br/>비밀번호를 입력해 잠금을 해제하세요.</p>
+      <input type="password" id="pw-input" class="lock-input" placeholder="접속 비밀번호 입력" autocomplete="current-password" required />
+      <label class="lock-remember">
+        <input type="checkbox" id="pw-remember" checked />
+        이 브라우저에 비밀번호 기억하기
+      </label>
+      <button type="submit" class="lock-btn" id="unlock-btn">잠금 해제</button>
+      <div class="lock-err" id="lock-err"></div>
+      <div class="lock-meta" id="lock-meta">데이터 확인 중...</div>
+    </form>
+  </div>
+
+  <!-- Main Dashboard -->
+  <div id="app">
+    <header>
+      <div class="brand">
+        <span>📡 Market Intel Hub</span>
+        <span class="brand-badge" id="updated-badge">업데이트 대기</span>
+      </div>
+      <div class="header-actions">
+        <input type="search" id="search-input" class="search-box" placeholder="종목·키워드·채널 검색 (예: SOXL, 비트코인)" />
+        <button class="icon-btn" id="refresh-btn" title="최신 데이터 새로고침">↻ 새로고침</button>
+        <button class="icon-btn" id="lock-btn" title="잠금">🔒 잠금</button>
+      </div>
+    </header>
+
+    <nav class="tabs" id="tabs">
+      <button class="tab active" data-tab="morning">📊 모닝 브리핑 <span class="cnt" id="cnt-morning">0</span></button>
+      <button class="tab" data-tab="sentiment">💬 채팅방 여론 <span class="cnt" id="cnt-sentiment">0</span></button>
+      <button class="tab" data-tab="youtube">📺 유튜브 요약 <span class="cnt" id="cnt-youtube">0</span></button>
+      <button class="tab" data-tab="channels">📢 채널 피드 <span class="cnt" id="cnt-channels">0</span></button>
+    </nav>
+
+    <div class="filters" id="filters"></div>
+
+    <main class="workspace" id="workspace">
+      <section class="list-pane" id="list-pane"></section>
+      <article class="detail-pane" id="detail-pane">
+        <div class="detail-empty">
+          <div style="font-size:32px;">👈</div>
+          <div>왼쪽 목록에서 리포트를 클릭하면 전체 내용이 표시됩니다.</div>
+        </div>
+      </article>
+    </main>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'mih_pw_v1';
+    let ENC_PAYLOAD = null;
+    let DATA = null;
+    let ACTIVE_TAB = 'morning';
+    let ACTIVE_FILTER = 'ALL';
+    let SELECTED_ID = null;
+
+    const $ = (id) => document.getElementById(id);
+
+    function b64ToBytes(b64) {
+      const bin = atob(b64);
+      const out = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+      return out;
+    }
+
+    async function decryptPayload(enc, password) {
+      const salt = b64ToBytes(enc.salt);
+      const iv = b64ToBytes(enc.iv);
+      const ct = b64ToBytes(enc.ct);
+      const iter = enc.iter || 120000;
+      const baseKey = await crypto.subtle.importKey(
+        'raw',
+        new TextEncoder().encode(password),
+        'PBKDF2',
+        false,
+        ['deriveKey']
+      );
+      const aesKey = await crypto.subtle.deriveKey(
+        { name: 'PBKDF2', salt, iterations: iter, hash: 'SHA-256' },
+        baseKey,
+        { name: 'AES-GCM', length: 256 },
+        false,
+        ['decrypt']
+      );
+      const plainBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, aesKey, ct);
+      return JSON.parse(new TextDecoder().decode(plainBuf));
+    }
+
+    async function fetchEncrypted() {
+      const res = await fetch(`./data/payload.enc.json?t=${Date.now()}`, { cache: 'no-store' });
+      if (!res.ok) throw new Error(`데이터 로드 실패 (HTTP ${res.status})`);
+      ENC_PAYLOAD = await res.json();
+      const c = ENC_PAYLOAD.counts || {};
+      const dt = (ENC_PAYLOAD.updated_at || '').replace('T', ' ').slice(0, 16);
+      $('lock-meta').textContent = `최근 갱신: ${dt || '-'} · 브리핑 ${c.morning || 0} · 여론 ${c.sentiment || 0} · 유튜브 ${c.youtube || 0}`;
+      return ENC_PAYLOAD;
+    }
+
+    function escapeHtml(s) {
+      return String(s || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderMarkdown(md) {
+      const lines = String(md || '').split('\n');
+      let html = '';
+      let inUl = false;
+      const closeUl = () => { if (inUl) { html += '</ul>'; inUl = false; } };
+      const inline = (t) => escapeHtml(t)
+        .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+        .replace(/`([^`]+)`/g, '<code>$1</code>')
+        .replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener" style="color:var(--accent)">$1</a>');
+
+      for (const raw of lines) {
+        const line = raw.trim();
+        if (!line) { closeUl(); continue; }
+        if (line === '---' || line === '***') { closeUl(); html += '<hr/>'; continue; }
+        if (line.startsWith('#### ')) { closeUl(); html += `<h4>${inline(line.slice(5))}</h4>`; continue; }
+        if (line.startsWith('### ')) { closeUl(); html += `<h3>${inline(line.slice(4))}</h3>`; continue; }
+        if (line.startsWith('## ')) { closeUl(); html += `<h2>${inline(line.slice(3))}</h2>`; continue; }
+        if (line.startsWith('# ')) { closeUl(); html += `<h1>${inline(line.slice(2))}</h1>`; continue; }
+        if (line.startsWith('> ')) { closeUl(); html += `<blockquote>${inline(line.slice(2))}</blockquote>`; continue; }
+        if (line.startsWith('- ') || line.startsWith('* ') || line.startsWith('• ')) {
+          if (!inUl) { html += '<ul>'; inUl = true; }
+          html += `<li>${inline(line.slice(2))}</li>`;
+          continue;
+        }
+        closeUl();
+        html += `<p>${inline(line)}</p>`;
+      }
+      closeUl();
+      return html;
+    }
+
+    function getFilteredItems() {
+      const list = (DATA && DATA[ACTIVE_TAB]) || [];
+      const q = $('search-input').value.trim().toLowerCase();
+      return list.filter((item) => {
+        if (ACTIVE_FILTER !== 'ALL') {
+          const groupKey = ACTIVE_TAB === 'youtube' ? item.channel
+            : ACTIVE_TAB === 'channels' ? item.channel
+            : ACTIVE_TAB === 'sentiment' ? item.session
+            : '';
+          if (groupKey !== ACTIVE_FILTER) return false;
+        }
+        if (!q) return true;
+        const hay = [item.title, item.channel, item.session, item.date, item.summary5, item.markdown, item.text, item.translated]
+          .filter(Boolean).join(' ').toLowerCase();
+        return hay.includes(q);
+      });
+    }
+
+    function renderFilters() {
+      const box = $('filters');
+      const list = (DATA && DATA[ACTIVE_TAB]) || [];
+      let values = [];
+      if (ACTIVE_TAB === 'youtube' || ACTIVE_TAB === 'channels') {
+        values = [...new Set(list.map(x => x.channel).filter(Boolean))];
+      } else if (ACTIVE_TAB === 'sentiment') {
+        values = [...new Set(list.map(x => x.session).filter(Boolean))];
+      }
+      if (values.length <= 1) {
+        box.classList.remove('show');
+        box.innerHTML = '';
+        ACTIVE_FILTER = 'ALL';
+        return;
+      }
+      box.classList.add('show');
+      const chips = ['ALL', ...values];
+      box.innerHTML = chips.map(v => {
+        const label = v === 'ALL' ? '전체' : (ACTIVE_TAB === 'channels' ? `@${v}` : v);
+        return `<button class="chip ${ACTIVE_FILTER === v ? 'active' : ''}" data-filter="${escapeHtml(v)}">${escapeHtml(label)}</button>`;
+      }).join('');
+      box.querySelectorAll('.chip').forEach(btn => {
+        btn.onclick = () => {
+          ACTIVE_FILTER = btn.dataset.filter;
+          renderFilters();
+          renderList();
+        };
+      });
+    }
+
+    function renderList() {
+      const items = getFilteredItems();
+      const pane = $('list-pane');
+      if (!items.length) {
+        pane.innerHTML = `<div class="detail-empty" style="padding:40px 10px;"><div>표시할 항목이 없습니다.</div></div>`;
+        return;
+      }
+      pane.innerHTML = items.map(item => {
+        const tag = ACTIVE_TAB === 'morning' ? '모닝 브리핑'
+          : ACTIVE_TAB === 'sentiment' ? (item.session || '여론')
+          : ACTIVE_TAB === 'youtube' ? (item.channel || '유튜브')
+          : `@${item.channel || 'channel'}`;
+        const title = item.title || (item.translated || item.text || '').split('\n')[0].slice(0, 70);
+        const snippet = item.summary5 || item.translated || item.text || item.markdown || '';
+        return `
+          <div class="card ${SELECTED_ID === item.id ? 'active' : ''}" data-id="${escapeHtml(item.id)}">
+            <div class="card-top">
+              <span class="card-tag">${escapeHtml(tag)}</span>
+              <span class="card-date">${escapeHtml((item.date || '').slice(0, 16))}</span>
+            </div>
+            <div class="card-title">${escapeHtml(title)}</div>
+            <div class="card-snippet">${escapeHtml(snippet.replace(/[#*`]/g, ''))}</div>
+          </div>
+        `;
+      }).join('');
+
+      pane.querySelectorAll('.card').forEach(el => {
+        el.onclick = () => {
+          SELECTED_ID = el.dataset.id;
+          renderList();
+          renderDetail(items.find(x => x.id === SELECTED_ID));
+          $('workspace').classList.add('mobile-detail');
+        };
+      });
+
+      if (!SELECTED_ID || !items.some(x => x.id === SELECTED_ID)) {
+        SELECTED_ID = items[0].id;
+        renderDetail(items[0]);
+        pane.querySelector('.card')?.classList.add('active');
+      }
+    }
+
+    function renderDetail(item) {
+      const pane = $('detail-pane');
+      if (!item) return;
+
+      const backBtn = `<button class="detail-back" id="back-btn">← 목록으로</button>`;
+      const metaParts = [];
+      if (item.channel) metaParts.push(ACTIVE_TAB === 'channels' ? `@${item.channel}` : item.channel);
+      if (item.session) metaParts.push(item.session);
+      if (item.date) metaParts.push(item.date);
+      if (item.group_count) metaParts.push(`${item.group_count}개 채팅방 · ${item.total_msgs || 0}건 분석`);
+
+      const linkHtml = item.url
+        ? `<a class="detail-link" href="${escapeHtml(item.url)}" target="_blank" rel="noopener">🔗 원문 / 영상 열기</a>`
+        : (ACTIVE_TAB === 'channels' && item.channel
+            ? `<a class="detail-link" href="https://t.me/${escapeHtml(item.channel)}" target="_blank" rel="noopener">📢 @${escapeHtml(item.channel)} 열기</a>`
+            : '');
+
+      let summaryHtml = '';
+      if (item.summary5) {
+        const sLines = item.summary5.split('\n').map(l => l.replace(/^[-•*\d.]+\s*/, '').trim()).filter(Boolean);
+        if (sLines.length) {
+          summaryHtml = `
+            <div class="summary-box">
+              <h4>⚡ 핵심 5줄 요약</h4>
+              <ul>${sLines.map(l => `<li>${escapeHtml(l)}</li>`).join('')}</ul>
+            </div>
+          `;
+        }
+      }
+
+      let bodyHtml = '';
+      if (ACTIVE_TAB === 'channels') {
+        bodyHtml = `
+          ${item.translated ? `<h3>🇰🇷 한국어 번역</h3><div class="md-body">${renderMarkdown(item.translated)}</div><hr/>` : ''}
+          <h3>📝 원문</h3>
+          <div class="md-body">${renderMarkdown(item.text || '')}</div>
+        `;
+      } else {
+        bodyHtml = `<div class="md-body">${renderMarkdown(item.markdown || item.summary5 || '')}</div>`;
+      }
+
+      pane.innerHTML = `
+        ${backBtn}
+        <div class="detail-header">
+          <div class="detail-meta">${metaParts.map(m => `<span>${escapeHtml(m)}</span>`).join(' · ')}</div>
+          <div class="detail-title">${escapeHtml(item.title || `@${item.channel}`)}</div>
+          ${linkHtml}
+        </div>
+        ${summaryHtml}
+        ${bodyHtml}
+      `;
+      pane.scrollTop = 0;
+      const b = $('back-btn');
+      if (b) b.onclick = () => $('workspace').classList.remove('mobile-detail');
+    }
+
+    function renderAll() {
+      ['morning', 'sentiment', 'youtube', 'channels'].forEach(k => {
+        $(`cnt-${k}`).textContent = (DATA[k] || []).length;
+      });
+      const dt = (DATA.updated_at || '').replace('T', ' ').slice(0, 16);
+      $('updated-badge').textContent = `갱신 ${dt}`;
+      renderFilters();
+      renderList();
+    }
+
+    async function unlockWith(password, remember) {
+      $('lock-err').textContent = '';
+      $('unlock-btn').disabled = true;
+      $('unlock-btn').textContent = '복호화 중...';
+      try {
+        if (!ENC_PAYLOAD) await fetchEncrypted();
+        DATA = await decryptPayload(ENC_PAYLOAD, password);
+        if (remember) localStorage.setItem(STORAGE_KEY, password);
+        else localStorage.removeItem(STORAGE_KEY);
+        $('lock-screen').style.display = 'none';
+        $('app').style.display = 'flex';
+        renderAll();
+      } catch (e) {
+        $('lock-err').textContent = '비밀번호가 일치하지 않거나 데이터를 복호화할 수 없습니다.';
+        localStorage.removeItem(STORAGE_KEY);
+      } finally {
+        $('unlock-btn').disabled = false;
+        $('unlock-btn').textContent = '잠금 해제';
+      }
+    }
+
+    $('lock-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      unlockWith($('pw-input').value, $('pw-remember').checked);
+    });
+
+    $('tabs').querySelectorAll('.tab').forEach(btn => {
+      btn.onclick = () => {
+        $('tabs').querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        ACTIVE_TAB = btn.dataset.tab;
+        ACTIVE_FILTER = 'ALL';
+        SELECTED_ID = null;
+        $('workspace').classList.remove('mobile-detail');
+        renderFilters();
+        renderList();
+      };
+    });
+
+    $('search-input').addEventListener('input', () => renderList());
+
+    $('refresh-btn').onclick = async () => {
+      const pw = localStorage.getItem(STORAGE_KEY) || $('pw-input').value;
+      if (!pw) return;
+      $('refresh-btn').textContent = '↻ 불러오는 중...';
+      try {
+        await fetchEncrypted();
+        DATA = await decryptPayload(ENC_PAYLOAD, pw);
+        renderAll();
+      } catch (e) {
+        alert('새로고침 실패: ' + e.message);
+      } finally {
+        $('refresh-btn').textContent = '↻ 새로고침';
+      }
+    };
+
+    $('lock-btn').onclick = () => {
+      localStorage.removeItem(STORAGE_KEY);
+      DATA = null;
+      $('pw-input').value = '';
+      $('app').style.display = 'none';
+      $('lock-screen').style.display = 'flex';
+    };
+
+    // Init
+    (async () => {
+      try {
+        await fetchEncrypted();
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) await unlockWith(saved, true);
+      } catch (e) {
+        $('lock-meta').textContent = '아직 암호화 데이터(data/payload.enc.json)가 업로드되지 않았습니다.';
+      }
+    })();
+  </script>
+</body>
+</html>
