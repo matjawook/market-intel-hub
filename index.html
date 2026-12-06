@@ -1166,6 +1166,7 @@
     const GH_PAT_KEY = 'mih_gh_pat_v1';
     const GH_REPO = 'matjawook/market-intel-hub';
     const GH_BRANCH = 'main';
+    const READ_STATE_PATH = 'data/read_state.enc.json';
     const READ_STATE_KEY = 'mih_read_state_v1';
     const FONT_SIZE_KEY = 'mih_font_size_v1';
     const THEME_KEY = 'mih_theme_v1';
@@ -1191,6 +1192,10 @@
     let DATA = null;
     let MEDIA_KEY = null;
     let SESSION_PW = '';
+    let READ_SYNC_TIMER = null;
+    let READ_SYNC_INFLIGHT = false;
+    let READ_SYNC_DIRTY = false;
+    let LAST_READ_PULL_AT = 0;
     const IMG_URL_CACHE = new Map();
     let LB_IMAGES = [];
     let LB_INDEX = 0;
@@ -1287,6 +1292,7 @@
       arr.push(id);
       if (arr.length > 1000) READ_STATE.readIds[tab] = arr.slice(-1000);
       saveReadState();
+      scheduleReadStatePush(false);
       return true;
     }
 
@@ -1621,6 +1627,145 @@
       localStorage.setItem(GH_PAT_KEY, pat);
       updatePatDot();
       return repoInfo;
+    }
+
+    function mergeReadStates(local, remote) {
+      const defCut = kstTodayStart();
+      const merged = { cutoff: {}, readIds: {} };
+      for (const t of TABS) {
+        const lc = (local && local.cutoff && local.cutoff[t]) || defCut;
+        const rc = (remote && remote.cutoff && remote.cutoff[t]) || defCut;
+        merged.cutoff[t] = rc > lc ? rc : lc;
+        const lIds = (local && local.readIds && Array.isArray(local.readIds[t])) ? local.readIds[t] : [];
+        const rIds = (remote && remote.readIds && Array.isArray(remote.readIds[t])) ? remote.readIds[t] : [];
+        const combined = [...new Set([...lIds, ...rIds])];
+        merged.readIds[t] = combined.length > 1000 ? combined.slice(-1000) : combined;
+      }
+      return merged;
+    }
+
+    function readStatesEqual(a, b) {
+      if (!a || !b) return false;
+      for (const t of TABS) {
+        if (((a.cutoff && a.cutoff[t]) || '') !== ((b.cutoff && b.cutoff[t]) || '')) return false;
+        const aIds = (a.readIds && a.readIds[t]) || [];
+        const bIds = (b.readIds && b.readIds[t]) || [];
+        if (aIds.length !== bIds.length) return false;
+        const bSet = new Set(bIds);
+        for (const id of aIds) {
+          if (!bSet.has(id)) return false;
+        }
+      }
+      return true;
+    }
+
+    async function fetchRemoteReadState(pat, pw) {
+      if (pat) {
+        const res = await fetch(`https://api.github.com/repos/${GH_REPO}/contents/${READ_STATE_PATH}?ref=${GH_BRANCH}&t=${Date.now()}`, {
+          headers: ghHeaders(pat),
+          cache: 'no-store',
+        });
+        if (res.status === 404) return { sha: null, state: null };
+        if (!res.ok) throw new Error(`ReadState 조회 실패 (HTTP ${res.status})`);
+        const obj = await res.json();
+        if (!obj.content) return { sha: obj.sha || null, state: null };
+        const rawBytes = b64ToBytes(obj.content.replace(/\s+/g, ''));
+        const encObj = JSON.parse(new TextDecoder().decode(rawBytes));
+        const state = await decryptPayload(encObj, pw);
+        return { sha: obj.sha || null, state };
+      }
+      const res = await fetch(`./${READ_STATE_PATH}?t=${Date.now()}`, { cache: 'no-store' });
+      if (res.status === 404) return { sha: null, state: null };
+      if (!res.ok) return { sha: null, state: null };
+      const encObj = await res.json();
+      const state = await decryptPayload(encObj, pw);
+      return { sha: null, state };
+    }
+
+    async function pullReadState(force = false) {
+      if (!DATA) return null;
+      if (!force && Date.now() - LAST_READ_PULL_AT < 15000) return null;
+      const { pat, pw } = getWriteAuth();
+      if (!pw) return null;
+      LAST_READ_PULL_AT = Date.now();
+      try {
+        const { sha, state } = await fetchRemoteReadState(pat, pw);
+        if (state) {
+          const merged = mergeReadStates(READ_STATE, state);
+          if (!readStatesEqual(READ_STATE, merged)) {
+            READ_STATE = merged;
+            saveReadState();
+            updateTabBadges();
+            if (!document.body.classList.contains('readmode')) {
+              renderFilters();
+              renderList();
+            }
+          }
+        }
+        return { sha, state };
+      } catch (e) {
+        return null;
+      }
+    }
+
+    async function pushReadStateNow() {
+      const { pat, pw } = getWriteAuth();
+      if (!pat || !pw) return;
+      if (READ_SYNC_INFLIGHT) {
+        READ_SYNC_DIRTY = true;
+        return;
+      }
+      READ_SYNC_INFLIGHT = true;
+      try {
+        do {
+          READ_SYNC_DIRTY = false;
+          for (let attempt = 0; attempt < 3; attempt++) {
+            try {
+              const { sha, state: remoteState } = await fetchRemoteReadState(pat, pw);
+              const merged = remoteState ? mergeReadStates(READ_STATE, remoteState) : mergeReadStates(READ_STATE, null);
+              if (!readStatesEqual(READ_STATE, merged)) {
+                READ_STATE = merged;
+                saveReadState();
+                updateTabBadges();
+              }
+              if (remoteState && readStatesEqual(remoteState, merged)) {
+                break;
+              }
+              const payload = Object.assign({ updated_at: kstNowStr() }, merged);
+              const encObj = await encryptPayload(payload, pw);
+              const encBytes = new TextEncoder().encode(JSON.stringify(encObj));
+              await ghPutContent(pat, READ_STATE_PATH, encBytes, 'chore(sync): update read state', sha);
+              LAST_READ_PULL_AT = Date.now();
+              break;
+            } catch (e) {
+              if (e.status === 409 && attempt < 2) {
+                await new Promise(r => setTimeout(r, 700));
+                continue;
+              }
+              break;
+            }
+          }
+        } while (READ_SYNC_DIRTY);
+      } finally {
+        READ_SYNC_INFLIGHT = false;
+      }
+    }
+
+    function scheduleReadStatePush(immediate = false) {
+      const { pat, pw } = getWriteAuth();
+      if (!pat || !pw) return;
+      if (READ_SYNC_TIMER) {
+        clearTimeout(READ_SYNC_TIMER);
+        READ_SYNC_TIMER = null;
+      }
+      if (immediate) {
+        pushReadStateNow();
+      } else {
+        READ_SYNC_TIMER = setTimeout(() => {
+          READ_SYNC_TIMER = null;
+          pushReadStateNow();
+        }, 4000);
+      }
     }
 
     async function loadEncryptedImage(relPath) {
@@ -3014,6 +3159,12 @@
         $('app').style.display = 'flex';
         renderAll();
         pushAppState({ view: 'list', readCat: null, readId: null, overlay: null }, true);
+        pullReadState(true).then((res) => {
+          const { pat } = getWriteAuth();
+          if (pat && (!res || !res.state || !readStatesEqual(res.state, READ_STATE))) {
+            pushReadStateNow();
+          }
+        });
       } catch (e) {
         $('lock-err').textContent = '비밀번호가 일치하지 않거나 데이터를 복호화할 수 없습니다.';
         localStorage.removeItem(STORAGE_KEY);
@@ -3441,6 +3592,10 @@
       RENDER_LIMIT = PAGE_SIZE;
       SELECTED_ID = null;
       renderAll();
+      scheduleReadStatePush(true);
+      if (localStorage.getItem(GH_PAT_KEY)) {
+        showToast('✓ 모두 읽음 처리됨 (기기 간 동기화 중)');
+      }
     };
 
     $('theme-btn').onclick = () => applyTheme(THEME === 'dark' ? 'light' : 'dark');
@@ -3452,6 +3607,7 @@
       try {
         await fetchEncrypted();
         DATA = await decryptPayload(ENC_PAYLOAD, pw);
+        await pullReadState(true);
         renderAll();
       } catch (e) {
         alert('새로고침 실패: ' + e.message);
@@ -3531,6 +3687,7 @@
         const cb = PENDING_AFTER_PAT;
         closePatModal(Boolean(cb));
         showToast('GitHub 쓰기 토큰이 확인·저장되었습니다.');
+        pullReadState(true).then(() => pushReadStateNow());
         if (cb) cb();
       } catch (err) {
         $('pat-err').textContent = err.message || '토큰 검증에 실패했습니다.';
@@ -3626,10 +3783,21 @@
       }
     });
 
-    // Background 5-min auto check for new alerts
+    document.addEventListener('visibilitychange', () => {
+      if (!DATA) return;
+      if (document.visibilityState === 'visible') {
+        pullReadState(false);
+      } else if (document.visibilityState === 'hidden' && READ_SYNC_TIMER) {
+        clearTimeout(READ_SYNC_TIMER);
+        READ_SYNC_TIMER = null;
+        pushReadStateNow();
+      }
+    });
+
+    // Background 5-min auto check for new alerts & cross-device read state
     setInterval(async () => {
       if (!DATA) return;
-      const pw = localStorage.getItem(STORAGE_KEY) || $('pw-input').value;
+      const pw = SESSION_PW || localStorage.getItem(STORAGE_KEY) || $('pw-input').value;
       if (!pw) return;
       const prevUpdated = DATA.updated_at;
       try {
@@ -3639,6 +3807,7 @@
           updateTabBadges();
           if (!document.body.classList.contains('readmode')) renderAll();
         }
+        await pullReadState(false);
       } catch (e) {}
     }, 300000);
 
