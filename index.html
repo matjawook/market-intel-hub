@@ -1648,9 +1648,11 @@
 
     async function openLightbox(relPaths, startIndex = 0) {
       if (!relPaths || !relPaths.length) return;
+      const wasOpen = $('lightbox').classList.contains('open');
       LB_IMAGES = relPaths;
       LB_INDEX = startIndex;
       $('lightbox').classList.add('open');
+      if (!wasOpen) pushAppState({ overlay: 'lightbox' }, false);
       await updateLightbox();
     }
 
@@ -1669,7 +1671,11 @@
       } catch (e) {}
     }
 
-    function closeLightbox() {
+    function closeLightbox(fromPop = false) {
+      if (!fromPop && history.state && history.state._lfg && history.state.overlay === 'lightbox') {
+        history.back();
+        return;
+      }
       $('lightbox').classList.remove('open');
       LB_IMAGES = [];
     }
@@ -2060,6 +2066,7 @@
             RENDER_LIMIT = PAGE_SIZE;
             renderFilters();
             renderList();
+            pushAppState({ filter: ACTIVE_FILTER }, true);
           };
         });
         return;
@@ -2100,12 +2107,55 @@
           RENDER_LIMIT = PAGE_SIZE;
           renderFilters();
           renderList();
+          pushAppState({ filter: ACTIVE_FILTER }, true);
         };
       });
     }
 
+    function buildAppState(overrides = {}) {
+      const inRead = document.body.classList.contains('readmode');
+      return Object.assign({
+        _lfg: true,
+        tab: ACTIVE_TAB,
+        filter: ACTIVE_FILTER,
+        newOnly: NEW_ONLY,
+        view: inRead ? 'read' : 'list',
+        readCat: inRead ? READING_TAB : null,
+        readId: inRead && SELECTED_ID !== null ? String(SELECTED_ID) : null,
+        overlay: null,
+      }, overrides);
+    }
+
+    function stateToHash(st) {
+      if (st.view === 'read' && st.readCat && st.readId) {
+        return `#read/${encodeURIComponent(st.readCat)}/${encodeURIComponent(st.readId)}`;
+      }
+      return `#${encodeURIComponent(st.tab || 'home')}`;
+    }
+
+    function sameAppState(a, b) {
+      if (!a || !b || !a._lfg || !b._lfg) return false;
+      return a.tab === b.tab &&
+        a.filter === b.filter &&
+        Boolean(a.newOnly) === Boolean(b.newOnly) &&
+        a.view === b.view &&
+        (a.readCat || null) === (b.readCat || null) &&
+        (a.readId || null) === (b.readId || null) &&
+        (a.overlay || null) === (b.overlay || null);
+    }
+
+    function pushAppState(overrides = {}, replace = false) {
+      const next = buildAppState(overrides);
+      const hash = stateToHash(next);
+      if (replace || sameAppState(history.state, next)) {
+        history.replaceState(next, '', hash);
+      } else {
+        history.pushState(next, '', hash);
+      }
+    }
+
     function switchTab(tab, opts = {}) {
-      const { filter = 'ALL', newOnly = null, clearSearch = false } = opts;
+      const { filter = 'ALL', newOnly = null, clearSearch = false, fromPop = false } = opts;
       ACTIVE_TAB = tab;
       ACTIVE_FILTER = filter;
       SELECTED_ID = null;
@@ -2122,24 +2172,34 @@
       renderFilters();
       renderList();
       window.scrollTo(0, 0);
+      if (!fromPop) {
+        pushAppState({ tab, filter, newOnly: NEW_ONLY, view: 'list', readCat: null, readId: null, overlay: null }, false);
+      }
     }
 
-    function exitReadMode() {
+    function exitReadMode(fromPop = false) {
       if (!document.body.classList.contains('readmode')) return;
+      if (!fromPop && history.state && history.state._lfg && history.state.view === 'read' && !history.state.overlay) {
+        history.back();
+        return;
+      }
       document.body.classList.remove('readmode');
       READING_TAB = null;
+      SELECTED_ID = null;
       $('read-progress').style.width = '0%';
       renderAll();
       window.scrollTo(0, LIST_SCROLL_Y);
     }
 
-    function openArticle(id, tabOverride = null) {
+    function openArticle(id, tabOverride = null, opts = {}) {
+      const { fromPop = false } = opts;
       const cat = tabOverride || (ACTIVE_TAB === 'home' ? READING_TAB : ACTIVE_TAB);
       if (!cat || !DATA || !DATA[cat]) return;
       const items = ACTIVE_TAB === cat ? getFilteredItems() : (DATA[cat] || []);
       const idx = items.findIndex(x => String(x.id) === String(id));
       if (idx === -1) return;
-      if (!document.body.classList.contains('readmode')) {
+      const wasReadMode = document.body.classList.contains('readmode');
+      if (!wasReadMode) {
         LIST_SCROLL_Y = window.scrollY;
       }
       READING_TAB = cat;
@@ -2153,6 +2213,9 @@
       renderReadView(items[idx], idx > 0 ? items[idx - 1] : null, idx < items.length - 1 ? items[idx + 1] : null, cat);
       window.scrollTo(0, 0);
       $('read-progress').style.width = '0%';
+      if (!fromPop) {
+        pushAppState({ view: 'read', readCat: cat, readId: String(id), overlay: null }, wasReadMode);
+      }
     }
 
     function hydrateThumb(tile) {
@@ -2950,6 +3013,7 @@
         $('lock-screen').style.display = 'none';
         $('app').style.display = 'flex';
         renderAll();
+        pushAppState({ view: 'list', readCat: null, readId: null, overlay: null }, true);
       } catch (e) {
         $('lock-err').textContent = '비밀번호가 일치하지 않거나 데이터를 복호화할 수 없습니다.';
         localStorage.removeItem(STORAGE_KEY);
@@ -3046,7 +3110,11 @@
       renderComposeImages();
     }
 
-    function closeLfgModal() {
+    function closeLfgModal(fromPop = false) {
+      if (!fromPop && history.state && history.state._lfg && history.state.overlay === 'lfg-modal') {
+        history.back();
+        return;
+      }
       for (const entry of (MODAL_CTX.images || [])) {
         if (entry.previewUrl) {
           try { URL.revokeObjectURL(entry.previewUrl); } catch (e) {}
@@ -3064,11 +3132,17 @@
       $('pat-input').value = saved;
       $('pat-err').textContent = '';
       $('pat-status-msg').textContent = saved ? '현재 브라우저에 토큰이 저장되어 있습니다.' : '아직 등록된 쓰기 토큰이 없습니다.';
+      const replaceOverlay = Boolean(history.state && history.state._lfg && history.state.overlay === 'pat-modal');
       $('pat-modal').classList.add('open');
+      pushAppState({ overlay: 'pat-modal' }, replaceOverlay);
       setTimeout(() => $('pat-input').focus(), 40);
     }
 
-    function closePatModal() {
+    function closePatModal(fromPop = false) {
+      if (!fromPop && history.state && history.state._lfg && history.state.overlay === 'pat-modal') {
+        history.back();
+        return;
+      }
       $('pat-modal').classList.remove('open');
       $('pat-err').textContent = '';
       PENDING_AFTER_PAT = null;
@@ -3115,8 +3189,11 @@
         $('lfg-sync-tg').checked = true;
       }
 
+      const replaceOverlay = Boolean(history.state && history.state._lfg &&
+        (history.state.overlay === 'pat-modal' || history.state.overlay === 'lfg-modal'));
       renderComposeImages();
       $('lfg-modal').classList.add('open');
+      pushAppState({ overlay: 'lfg-modal' }, replaceOverlay);
       setTimeout(() => {
         if (mode === 'forward') $('lfg-comment').focus();
         else $('lfg-text').focus();
@@ -3336,7 +3413,10 @@
       RENDER_LIMIT = PAGE_SIZE;
       if (document.body.classList.contains('readmode')) {
         document.body.classList.remove('readmode');
+        READING_TAB = null;
+        SELECTED_ID = null;
         $('read-progress').style.width = '0%';
+        pushAppState({ view: 'list', readCat: null, readId: null, overlay: null }, true);
       }
       renderList();
     });
@@ -3345,9 +3425,11 @@
       NEW_ONLY = !NEW_ONLY;
       RENDER_LIMIT = PAGE_SIZE;
       SELECTED_ID = null;
+      READING_TAB = null;
       document.body.classList.remove('readmode');
       updateTabBadges();
       renderList();
+      pushAppState({ newOnly: NEW_ONLY, view: 'list', readCat: null, readId: null, overlay: null }, true);
     };
 
     $('mark-all-read-btn').onclick = () => {
@@ -3383,10 +3465,13 @@
       SESSION_PW = '';
       clearMediaCache();
       DATA = null;
-      closeLfgModal();
-      closePatModal();
-      closeLightbox();
+      closeLfgModal(true);
+      closePatModal(true);
+      closeLightbox(true);
       document.body.classList.remove('readmode');
+      READING_TAB = null;
+      SELECTED_ID = null;
+      pushAppState({ tab: 'home', filter: 'ALL', newOnly: false, view: 'list', readCat: null, readId: null, overlay: null }, true);
       $('pw-input').value = '';
       $('app').style.display = 'none';
       $('lock-screen').style.display = 'flex';
@@ -3444,7 +3529,7 @@
       try {
         await testAndSavePat(pat);
         const cb = PENDING_AFTER_PAT;
-        closePatModal();
+        closePatModal(Boolean(cb));
         showToast('GitHub 쓰기 토큰이 확인·저장되었습니다.');
         if (cb) cb();
       } catch (err) {
@@ -3489,6 +3574,55 @@
       }
       if (e.key === 'Escape' && document.body.classList.contains('readmode')) {
         exitReadMode();
+      }
+    });
+
+    window.addEventListener('popstate', (e) => {
+      if (!DATA) return;
+      const st = (e.state && e.state._lfg) ? e.state : null;
+      const ov = st ? (st.overlay || null) : null;
+
+      if (ov !== 'lightbox' && $('lightbox').classList.contains('open')) closeLightbox(true);
+      if (ov !== 'lfg-modal' && $('lfg-modal').classList.contains('open')) closeLfgModal(true);
+      if (ov !== 'pat-modal' && $('pat-modal').classList.contains('open')) closePatModal(true);
+
+      if (!st || st.view !== 'read') {
+        const targetTab = (st && st.tab) || 'home';
+        const targetFilter = (st && st.filter) || 'ALL';
+        const targetNewOnly = st ? Boolean(st.newOnly) : false;
+        if (document.body.classList.contains('readmode') &&
+            targetTab === ACTIVE_TAB &&
+            targetFilter === ACTIVE_FILTER &&
+            targetNewOnly === NEW_ONLY) {
+          exitReadMode(true);
+        } else {
+          switchTab(targetTab, { filter: targetFilter, newOnly: targetNewOnly, fromPop: true });
+        }
+        return;
+      }
+
+      if (st.view === 'read' && st.readCat && st.readId) {
+        ACTIVE_TAB = st.tab || 'home';
+        ACTIVE_FILTER = st.filter || 'ALL';
+        NEW_ONLY = Boolean(st.newOnly);
+        $('tabs').querySelectorAll('.tab').forEach(b => {
+          b.classList.toggle('active', b.dataset.tab === ACTIVE_TAB);
+        });
+        updateTabBadges();
+
+        const alreadySameRead = document.body.classList.contains('readmode') &&
+          READING_TAB === st.readCat &&
+          String(SELECTED_ID) === String(st.readId);
+        if (alreadySameRead) return;
+
+        const targetList = DATA[st.readCat] || [];
+        const exists = targetList.some(x => String(x.id) === String(st.readId));
+        if (exists) {
+          openArticle(st.readId, st.readCat, { fromPop: true });
+        } else {
+          switchTab(ACTIVE_TAB, { filter: ACTIVE_FILTER, newOnly: NEW_ONLY, fromPop: true });
+          pushAppState({ view: 'list', readCat: null, readId: null, overlay: null }, true);
+        }
       }
     });
 
