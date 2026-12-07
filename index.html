@@ -1062,6 +1062,7 @@
           <button class="tab" data-tab="morning">모닝 브리핑 <span class="new-badge" id="new-morning"></span></button>
           <button class="tab" data-tab="sentiment">채팅방 여론 <span class="new-badge" id="new-sentiment"></span></button>
           <button class="tab" data-tab="youtube">유튜브 요약 <span class="new-badge" id="new-youtube"></span></button>
+          <button class="tab" data-tab="blogs">블로그 요약 <span class="new-badge" id="new-blogs"></span></button>
           <button class="tab" data-tab="channels">채널 피드 <span class="new-badge" id="new-channels"></span></button>
         </nav>
       </div>
@@ -1170,12 +1171,13 @@
     const READ_STATE_KEY = 'mih_read_state_v1';
     const FONT_SIZE_KEY = 'mih_font_size_v1';
     const THEME_KEY = 'mih_theme_v1';
-    const TABS = ['lfg', 'morning', 'sentiment', 'youtube', 'channels'];
+    const TABS = ['lfg', 'morning', 'sentiment', 'youtube', 'blogs', 'channels'];
     const TAB_SHORT_NAMES = {
       lfg: 'LFG',
       morning: '모닝 브리핑',
       sentiment: '채팅방 여론',
       youtube: '유튜브 요약',
+      blogs: '블로그 요약',
       channels: '채널 피드',
     };
     const TAB_LABELS = {
@@ -1184,7 +1186,8 @@
       morning: '02 / 모닝 브리핑',
       sentiment: '03 / 채팅방 여론',
       youtube: '04 / 유튜브 요약',
-      channels: '05 / 채널 피드',
+      blogs: '05 / 블로그 요약',
+      channels: '06 / 채널 피드',
     };
     const PAGE_SIZE = 100;
 
@@ -2140,7 +2143,7 @@
     function itemMatchesQuery(item, q) {
       if (!q) return true;
       const attNames = Array.isArray(item.attachments) ? item.attachments.map(a => a.name).join(' ') : '';
-      const hay = [item.title, item.channel, item.session, item.date, item.summary5, item.markdown, item.text, item.translated, attNames]
+      const hay = [item.title, item.channel, item.blog_name, item.blog_id, item.session, item.date, item.summary5, item.markdown, item.text, item.translated, item.orig_text, attNames]
         .filter(Boolean).join(' ').toLowerCase();
       return hay.includes(q);
     }
@@ -2157,6 +2160,7 @@
             if (ACTIVE_FILTER === 'FILES' && !(item.attachments && item.attachments.length)) return false;
           } else {
             const groupKey = ACTIVE_TAB === 'youtube' ? item.channel
+              : ACTIVE_TAB === 'blogs' ? (item.channel || item.blog_name || item.blog_id)
               : ACTIVE_TAB === 'channels' ? item.channel
               : ACTIVE_TAB === 'sentiment' ? item.session
               : '';
@@ -2222,6 +2226,7 @@
       for (const x of list) {
         let key = '';
         if (ACTIVE_TAB === 'youtube' || ACTIVE_TAB === 'channels') key = x.channel;
+        else if (ACTIVE_TAB === 'blogs') key = x.channel || x.blog_name || x.blog_id;
         else if (ACTIVE_TAB === 'sentiment') key = x.session;
         if (key) {
           seenKeys.add(key);
@@ -2478,6 +2483,7 @@
       const tag = cat === 'lfg' ? 'LFG'
         : cat === 'channels' ? `@${item.channel || 'channel'}`
         : cat === 'youtube' ? (item.channel || '유튜브')
+        : cat === 'blogs' ? (item.channel || item.blog_name || '블로그')
         : (item.session || TAB_SHORT_NAMES[cat]);
       const dateStr = (item.date || '').slice(5, 16) || (item.date || '').slice(0, 16);
       const thumbsHtml = maxThumbs > 0 ? renderHomeThumbs(cat, item, maxThumbs) : '';
@@ -2650,11 +2656,12 @@
       const morningList = pick('morning');
       const sentimentList = pick('sentiment');
       const youtubeList = pick('youtube');
+      const blogList = pick('blogs');
       const lfgRaw = pick('lfg');
       const lfgList = HOME_LFG_MODE === 'pinned' ? lfgRaw.filter(x => x.pinned) : lfgRaw;
       const channelList = pick('channels');
 
-      const newOrder = ['morning', 'sentiment', 'youtube', 'lfg', 'channels'];
+      const newOrder = ['morning', 'sentiment', 'youtube', 'blogs', 'lfg', 'channels'];
       const pills = [];
       for (const cat of newOrder) {
         const n = countNew(cat);
@@ -2676,7 +2683,7 @@
       `;
 
       const nothingInNewOnly = NEW_ONLY &&
-        !morningList.length && !sentimentList.length && !youtubeList.length && !lfgRaw.length && !channelList.length;
+        !morningList.length && !sentimentList.length && !youtubeList.length && !blogList.length && !lfgRaw.length && !channelList.length;
 
       if (nothingInNewOnly) {
         box.innerHTML = `${pulseHtml}<div class="empty-state">확인하지 않은 NEW 알림이 없습니다.<br/><br/><button class="load-more-btn" id="home-reset-new-btn">전체 항목 다시 보기</button></div>`;
@@ -2717,11 +2724,23 @@
         </section>
       `;
 
+      const blogShown = blogList.slice(0, 5);
+      const secBlogs = `
+        <section class="home-sec">
+          <div class="home-sec-head">
+            <div class="home-sec-title"><span class="home-sec-num">04</span><span>블로그 요약</span></div>
+            <button class="home-more-btn" data-jump-tab="blogs">전체 보기 →</button>
+          </div>
+          ${blogShown.length ? `<div>${blogShown.map(it => renderHomeRow('blogs', it, { showSnippet: false })).join('')}</div>`
+            : `<div class="home-empty-inline">${NEW_ONLY ? '확인하지 않은 NEW 블로그 요약이 없습니다.' : '표시할 블로그 요약이 없습니다.'}</div>`}
+        </section>
+      `;
+
       const lfgShown = lfgList.slice(0, 4);
       const secLfg = `
         <section class="home-sec">
           <div class="home-sec-head">
-            <div class="home-sec-title"><span class="home-sec-num">04</span><span>LFG</span></div>
+            <div class="home-sec-title"><span class="home-sec-num">05</span><span>LFG</span></div>
             <div class="home-sec-right">
               <div class="home-mini-tabs">
                 <button class="home-mini-tab ${HOME_LFG_MODE === 'recent' ? 'active' : ''}" data-home-lfg="recent">최신</button>
@@ -2739,7 +2758,7 @@
       const secChannels = `
         <section class="home-sec">
           <div class="home-sec-head">
-            <div class="home-sec-title"><span class="home-sec-num">05</span><span>실시간 채널 피드</span></div>
+            <div class="home-sec-title"><span class="home-sec-num">06</span><span>실시간 채널 피드</span></div>
             <button class="home-more-btn" data-jump-tab="channels">전체 보기 →</button>
           </div>
           ${chShown.length ? `<div>${chShown.map(it => renderHomeRow('channels', it, { maxThumbs: 2, showSnippet: true })).join('')}</div>`
@@ -2750,7 +2769,7 @@
       box.innerHTML = `
         ${pulseHtml}
         <div class="home-grid">
-          <div class="home-col">${secMorning}${secSentiment}${secYoutube}</div>
+          <div class="home-col">${secMorning}${secSentiment}${secYoutube}${secBlogs}</div>
           <div class="home-col">${secLfg}${secChannels}</div>
         </div>
       `;
@@ -2831,10 +2850,14 @@
           const isNew = isItemNew(ACTIVE_TAB, item);
           const tag = ACTIVE_TAB === 'morning' ? '모닝 브리핑'
             : ACTIVE_TAB === 'sentiment' ? (item.session || '여론')
+            : ACTIVE_TAB === 'blogs' ? (item.channel || item.blog_name || '블로그')
             : (item.channel || '유튜브');
           const title = item.title || '';
           const snippet = getCardSnippet(item);
           const num = String(idx + 1).padStart(2, '0');
+          const footMeta = item.group_count
+            ? `${item.group_count}개 방 · ${item.total_msgs || 0}건`
+            : (ACTIVE_TAB === 'blogs' ? (item.detailed ? '상세 아카이브' : '블로그 요약') : '리포트');
           return `
             <article class="ed-card ${isNew ? 'is-new' : ''}" data-id="${escapeHtml(item.id)}">
               <div>
@@ -2842,6 +2865,7 @@
                   <div class="ed-card-left">
                     <span class="ed-idx">${num}</span>
                     <span class="ed-tag">${escapeHtml(tag)}</span>
+                    ${item.detailed ? '<span class="pin-badge">상세</span>' : ''}
                     ${isNew ? '<span class="new-badge show">NEW</span>' : ''}
                   </div>
                   <span class="ed-date">${escapeHtml((item.date || '').slice(0, 16))}</span>
@@ -2850,7 +2874,7 @@
                 ${snippet ? `<p class="ed-snippet">${escapeHtml(snippet)}</p>` : ''}
               </div>
               <div class="ed-foot">
-                <span>${item.group_count ? `${item.group_count}개 방 · ${item.total_msgs || 0}건` : '리포트'}</span>
+                <span>${footMeta}</span>
                 <span class="ed-cta">읽기 →</span>
               </div>
             </article>
@@ -3030,6 +3054,15 @@
             ${renderSectionLines(sec.lines)}
           </section>
         `).join('');
+
+        if (item.orig_text) {
+          bodyHtml += `
+            <details class="orig-box">
+              <summary>📄 보존된 원문 아카이브 펼치기 (글 삭제 대비)</summary>
+              <div>${renderMarkdown(item.orig_text)}</div>
+            </details>
+          `;
+        }
       }
 
       const prevNextHtml = (prevItem || nextItem) ? `
